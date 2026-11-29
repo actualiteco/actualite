@@ -2,6 +2,7 @@ package post_repository
 
 import (
 	"actualiteco/actualite/internal/core/domain"
+	postgres_pool "actualiteco/actualite/internal/core/repository/postgres"
 	"context"
 	"errors"
 	"fmt"
@@ -67,14 +68,15 @@ func (r *PostsRepository) CreatePost(ctx context.Context, post domain.Post, tags
 		LEFT JOIN posts parent ON parent.id = ip.parent_id;
 	`
 
-	row := r.ConnPool.QueryRow(ctxTimeout, query,
-		post.ID.String(),
-		post.UserID.String(),
-		nullableUUID(post.ParentID),
-		post.Content,
-		post.ImageURL,
-		tagNames,
-	)
+	row := postgres_pool.ExecutorFromContext(ctxTimeout, r.ConnPool).
+		QueryRow(ctxTimeout, query,
+			post.ID.String(),
+			post.UserID.String(),
+			nullableUUID(post.ParentID),
+			post.Content,
+			post.ImageURL,
+			tagNames,
+		)
 
 	var model PostModel
 	err := row.Scan(
