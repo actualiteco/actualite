@@ -31,6 +31,7 @@ type model struct {
 	FromSubscription bool       `db:"from_subscription"`
 	IsLiked          bool       `db:"is_liked"`
 	Tags             []string   `db:"tags"`
+	ParentContent    *string    `db:"parent_content"`
 }
 
 func toPostDomain(m model) (domain.Post, error) {
@@ -40,15 +41,16 @@ func toPostDomain(m model) (domain.Post, error) {
 	}
 
 	return domain.Post{
-		ID:         m.ID,
-		UserID:     m.UserID,
-		ParentID:   m.ParentID,
-		Content:    m.Content,
-		ImageURL:   m.ImageURL,
-		LikesCount: m.LikesCount,
-		CreatedAt:  m.CreatedAt,
-		IsLiked:    m.IsLiked,
-		Hashtags:   tags,
+		ID:            m.ID,
+		UserID:        m.UserID,
+		ParentID:      m.ParentID,
+		Content:       m.Content,
+		ImageURL:      m.ImageURL,
+		LikesCount:    m.LikesCount,
+		CreatedAt:     m.CreatedAt,
+		IsLiked:       m.IsLiked,
+		Hashtags:      tags,
+		ParentContent: m.ParentContent,
 	}, nil
 }
 

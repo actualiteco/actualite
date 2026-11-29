@@ -38,7 +38,8 @@ func (r *SearchRepository) SearchPostsByContent(ctx context.Context, query strin
 			p.image_url, p.likes_count, p.created_at, p.deleted_at,
 			u.username, u.display_name, u.avatar_url,
 			EXISTS (SELECT 1 FROM likes l WHERE l.post_id = p.id AND l.user_id = $2) AS is_liked,
-			COALESCE(t.tags, '{}'::text[]) AS tags
+			COALESCE(t.tags, '{}'::text[]) AS tags,
+			parent.content AS parent_content
 		FROM posts p
 		JOIN users u ON u.id = p.user_id
 		LEFT JOIN LATERAL (
@@ -47,6 +48,7 @@ func (r *SearchRepository) SearchPostsByContent(ctx context.Context, query strin
 			JOIN hashtags h ON h.id = ph.hashtag_id
 			WHERE ph.post_id = p.id
 		) t ON true
+		LEFT JOIN posts parent ON parent.id = p.parent_id
 	` + postSearchFilter + `
 		ORDER BY ts_rank(p.search_vector, plainto_tsquery('pg_catalog.simple', $1)) DESC,
 				p.created_at DESC, p.id DESC
@@ -101,7 +103,8 @@ func (r *SearchRepository) SearchPostsByHashtags(ctx context.Context, tags []dom
 		SELECT p.id::uuid, p.user_id::uuid, u.username, u.display_name, u.avatar_url,
 			p.parent_id::uuid, p.content, p.image_url, p.likes_count, p.created_at,
 			EXISTS (SELECT 1 FROM likes l WHERE l.post_id = p.id AND l.user_id = $1) AS is_liked,
-			p.deleted_at, COALESCE(t.tags, '{}'::text[]) AS tags
+			p.deleted_at, COALESCE(t.tags, '{}'::text[]) AS tags,
+			parent.content AS parent_content
 		FROM (
 			SELECT DISTINCT ph.post_id
 			FROM post_hashtags ph
@@ -116,6 +119,7 @@ func (r *SearchRepository) SearchPostsByHashtags(ctx context.Context, tags []dom
 			JOIN hashtags h2 ON h2.id = ph2.hashtag_id
 			WHERE ph2.post_id = p.id
 		) t ON true
+		LEFT JOIN posts parent ON parent.id = p.parent_id
 		WHERE p.deleted_at IS NULL
 		ORDER BY p.created_at DESC, p.id DESC
 		LIMIT $3 OFFSET $4;
