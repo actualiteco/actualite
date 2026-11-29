@@ -5,6 +5,7 @@ import (
 
 	_ "actualiteco/actualite/internal/core/domain"
 	"actualiteco/actualite/internal/core/logger"
+	"actualiteco/actualite/internal/core/middleware"
 	"actualiteco/actualite/internal/core/transport/response"
 )
 
@@ -24,20 +25,17 @@ func (h *SearchHTTPHandler) SearchUsers(w http.ResponseWriter, r *http.Request) 
 	ctx := r.Context()
 	respWriter := response.NewResponseHandler(logger.FromContext(ctx), w)
 
-	users, err := h.service.SearchUsers(ctx, r.URL.Query().Get("query"))
+	userID, err := middleware.GetUserUUIDFromCtx(ctx)
 	if err != nil {
 		respWriter.MapError(err)
 		return
 	}
 
-	result := make([]UserSearchDTOResponse, len(users))
-	for i, user := range users {
-		result[i] = UserSearchDTOResponse{
-			ID:          user.ID,
-			Username:    user.Username,
-			DisplayName: user.DisplayName,
-			AvatarURL:   user.AvatarURL,
-		}
+	users, err := h.service.SearchUsers(ctx, r.URL.Query().Get("query"), userID)
+	if err != nil {
+		respWriter.MapError(err)
+		return
 	}
-	respWriter.JSONResponse(result, http.StatusOK)
+
+	respWriter.JSONResponse(toUserSearchResponse(users), http.StatusOK)
 }

@@ -10,7 +10,7 @@ import (
 )
 
 type searchService interface {
-	SearchUsers(ctx context.Context, query string) ([]domain.UserSummary, error)
+	SearchUsers(ctx context.Context, query string, userID uuid.UUID) ([]domain.UserSummary, error)
 	SearchPostsByContent(ctx context.Context, query string, userID uuid.UUID, page, pageSize *uint64) ([]domain.PostWithAuthor, domain.Pagination, error)
 	SearchPostsByHashtags(ctx context.Context, query string, userID uuid.UUID, page, pageSize *uint64) ([]domain.PostWithAuthor, domain.Pagination, error)
 }

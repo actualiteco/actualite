@@ -59,7 +59,7 @@ func (r *SearchRepository) SearchPostsByContent(ctx context.Context, query strin
 		return nil, fmt.Errorf("query matching posts: %w", err)
 	}
 
-	models, err := pgx.CollectRows(rows, pgx.RowToStructByNameLax[model])
+	models, err := pgx.CollectRows(rows, pgx.RowToStructByNameLax[postModel])
 	if err != nil {
 		return nil, fmt.Errorf("collect rows: %w", err)
 	}
@@ -130,7 +130,7 @@ func (r *SearchRepository) SearchPostsByHashtags(ctx context.Context, tags []dom
 		return nil, fmt.Errorf("query matching posts: %w", err)
 	}
 
-	models, err := pgx.CollectRows(rows, pgx.RowToStructByNameLax[model])
+	models, err := pgx.CollectRows(rows, pgx.RowToStructByNameLax[postModel])
 	if err != nil {
 		return nil, fmt.Errorf("collect rows: %w", err)
 	}

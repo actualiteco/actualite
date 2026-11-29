@@ -24,10 +24,13 @@ type Post struct {
 }
 
 type UserSummary struct {
-	ID          uuid.UUID
-	Username    string
-	DisplayName *string
-	AvatarURL   *string
+	ID             uuid.UUID
+	Username       string
+	DisplayName    *string
+	AvatarURL      *string
+	IsFollowing    bool
+	FollowersCount uint64
+	FollowingCount uint64
 }
 
 type PostWithAuthor struct {
