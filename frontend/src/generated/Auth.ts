@@ -13,10 +13,13 @@
 import {
   ActualitecoActualiteInternalCoreDomainCustomError,
   ActualitecoActualiteInternalCoreDomainInternalError,
+  InternalFeaturesAuthTransportHttpConfirmEmailDTORequest,
+  InternalFeaturesAuthTransportHttpConfirmPasswordResetDTORequest,
   InternalFeaturesAuthTransportHttpLoginDTO,
   InternalFeaturesAuthTransportHttpRefreshDTO,
   InternalFeaturesAuthTransportHttpRegisterDTO,
   InternalFeaturesAuthTransportHttpRegisterDTOResponse,
+  InternalFeaturesAuthTransportHttpResetPasswordDTORequest,
   InternalFeaturesAuthTransportHttpTokensDTOResponse,
 } from "./data-contracts";
 import { ContentType, HttpClient, RequestParams } from "./http-client";
@@ -24,6 +27,52 @@ import { ContentType, HttpClient, RequestParams } from "./http-client";
 export class Auth<
   SecurityDataType = unknown,
 > extends HttpClient<SecurityDataType> {
+  /**
+   * @description Принимает токен для подтверждения почты (должен парситься из URL ссылки, которая присылается на почту при запросе на подтверждение)
+   *
+   * @tags Auth
+   * @name EmailConfirmationConfirmCreate
+   * @summary Подтверждение почты
+   * @request POST:/auth/email-confirmation/confirm
+   * @secure
+   */
+  emailConfirmationConfirmCreate = (
+    request: InternalFeaturesAuthTransportHttpConfirmEmailDTORequest,
+    params: RequestParams = {},
+  ) =>
+    this.request<
+      void,
+      | ActualitecoActualiteInternalCoreDomainCustomError
+      | ActualitecoActualiteInternalCoreDomainInternalError
+    >({
+      path: `/auth/email-confirmation/confirm`,
+      method: "POST",
+      body: request,
+      secure: true,
+      type: ContentType.Json,
+      ...params,
+    });
+  /**
+   * @description Создает токен, его хэш сохраняется в БД, а на почту приходит письмо с ссылкой на страницу фронтенда (/confirm-email?token=...) для подтверждения email
+   *
+   * @tags Auth
+   * @name EmailConfirmationRequestCreate
+   * @summary Обработка запроса на подтверждение email
+   * @request POST:/auth/email-confirmation/request
+   * @secure
+   */
+  emailConfirmationRequestCreate = (params: RequestParams = {}) =>
+    this.request<
+      void,
+      | ActualitecoActualiteInternalCoreDomainCustomError
+      | ActualitecoActualiteInternalCoreDomainInternalError
+    >({
+      path: `/auth/email-confirmation/request`,
+      method: "POST",
+      secure: true,
+      type: ContentType.Json,
+      ...params,
+    });
   /**
    * @description Авторизует пользователя по email и паролю, возвращает access и refresh токены с временем жизни access token в секундах (10 минут)
    *
@@ -66,6 +115,52 @@ export class Auth<
       path: `/auth/logout`,
       method: "POST",
       secure: true,
+      type: ContentType.Json,
+      ...params,
+    });
+  /**
+   * @description Принимает токен для смены пароля и новый пароль, если все успешно - возвращается 204
+   *
+   * @tags Auth
+   * @name PasswordResetConfirmCreate
+   * @summary Подтверждение смены пароля
+   * @request POST:/auth/password-reset/confirm
+   */
+  passwordResetConfirmCreate = (
+    request: InternalFeaturesAuthTransportHttpConfirmPasswordResetDTORequest,
+    params: RequestParams = {},
+  ) =>
+    this.request<
+      void,
+      | ActualitecoActualiteInternalCoreDomainCustomError
+      | ActualitecoActualiteInternalCoreDomainInternalError
+    >({
+      path: `/auth/password-reset/confirm`,
+      method: "POST",
+      body: request,
+      type: ContentType.Json,
+      ...params,
+    });
+  /**
+   * @description Создает password_reset_token с временем жизни, указанным в .env, а также асинхронно присылает письмо с ссылкой на страницу фронтенда (/reset?token=...) для смены пароля (если почта есть и верифицирована. если нет - статус-код ответа также 202, но письмо не будет отправлено)
+   *
+   * @tags Auth
+   * @name PasswordResetRequestCreate
+   * @summary Обработка запроса на смену пароля
+   * @request POST:/auth/password-reset/request
+   */
+  passwordResetRequestCreate = (
+    request: InternalFeaturesAuthTransportHttpResetPasswordDTORequest,
+    params: RequestParams = {},
+  ) =>
+    this.request<
+      void,
+      | ActualitecoActualiteInternalCoreDomainCustomError
+      | ActualitecoActualiteInternalCoreDomainInternalError
+    >({
+      path: `/auth/password-reset/request`,
+      method: "POST",
+      body: request,
       type: ContentType.Json,
       ...params,
     });

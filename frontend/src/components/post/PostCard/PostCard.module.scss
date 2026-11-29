@@ -79,6 +79,32 @@
   object-fit: contain;
 }
 
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tag {
+  padding: 2px 6px;
+  border: 0.2px solid var(--border-color);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.4;
+  text-decoration: none;
+  transition:
+    color 160ms ease,
+    background-color 160ms ease,
+    border-color 160ms ease;
+
+  &:hover {
+    border-color: var(--text-primary);
+    background: var(--bg-hover);
+    color: var(--text-primary);
+  }
+}
+
 .actions {
   display: flex;
   align-items: center;
@@ -112,5 +138,11 @@
 
   &:hover:not(:disabled) {
     color: var(--error);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tag {
+    transition: none;
   }
 }

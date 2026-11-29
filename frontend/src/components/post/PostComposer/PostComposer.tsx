@@ -17,10 +17,17 @@ interface PostComposerProps {
     placeholder: string;
     submitLabel: string;
     parentId?: string;
+    parentContent?: string;
     onCreated: (post: Post) => void;
 }
 
-const PostComposer: FC<PostComposerProps> = ({ placeholder, submitLabel, parentId, onCreated }) => {
+const PostComposer: FC<PostComposerProps> = ({
+    placeholder,
+    submitLabel,
+    parentId,
+    parentContent,
+    onCreated,
+}) => {
     const { userId, username, displayName, avatarUrl } = useAuthStore();
 
     const [text, setText] = useState('');
@@ -81,10 +88,12 @@ const PostComposer: FC<PostComposerProps> = ({ placeholder, submitLabel, parentI
                 likes_count: created.likes_count ?? 0,
                 is_liked: false,
                 parent_id: created.parent_id ?? parentId,
+                parent_content: parentContent ?? null,
                 user_id: created.user_id ?? userId ?? undefined,
                 username: username ?? undefined,
                 display_name: displayName ?? username ?? undefined,
                 avatar_url: avatarUrl ?? undefined,
+                tags: created.tags ?? [],
             });
             setText('');
             setImage(null);

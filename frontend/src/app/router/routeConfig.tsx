@@ -3,6 +3,7 @@ import AuthenticationPageAsync from '@pages/AuthenticationPage/AuthenticationPag
 import FeedPageAsync from '@pages/FeedPage/FeedPage.async';
 import PostDetailPageAsync from '@pages/PostDetailPage/PostDetailPage.async';
 import ProfilePageAsync from '@pages/ProfilePage/ProfilePage.async';
+import SearchPageAsync from '@pages/SearchPage/SearchPage.async';
 import { AppRoutes, RoutePath } from './paths';
 
 export { AppRoutes, RoutePath };
@@ -39,6 +40,11 @@ export const routeConfig: Record<AppRoutes, AppRouteConfig> = {
     [AppRoutes.OTHERS_PROFILE]: {
         path: RoutePath.others_profile,
         element: <ProfilePageAsync />,
+        access: 'authOnly',
+    },
+    [AppRoutes.SEARCH]: {
+        path: RoutePath.search,
+        element: <SearchPageAsync />,
         access: 'authOnly',
     },
 };

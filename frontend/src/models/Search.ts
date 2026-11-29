@@ -1,0 +1,15 @@
+import type { SearchUserDTO } from './api.types';
+
+export interface SearchUser {
+    id: string;
+    username: string;
+    displayName: string | null;
+    avatarUrl: string | null;
+}
+
+export const toSearchUser = (dto: SearchUserDTO): SearchUser => ({
+    id: dto.id ?? '',
+    username: dto.username ?? '',
+    displayName: dto.display_name ?? null,
+    avatarUrl: dto.avatar_url ?? null,
+});

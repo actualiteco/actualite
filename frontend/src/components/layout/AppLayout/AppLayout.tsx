@@ -43,14 +43,10 @@ const AppLayout: FC<AppLayoutProps> = ({ title, showBack = false, children }) =>
                         <span className={styles.navIcon}><Icon name="home" size={16} /></span>
                         <span>Главная</span>
                     </NavLink>
-                    <span
-                        className={`${styles.navItem} ${styles.disabled}`}
-                        aria-disabled="true"
-                        title="Скоро"
-                    >
+                    <NavLink to={RoutePath.search} end className={navClass}>
                         <span className={styles.navIcon}><Icon name="search" size={16} /></span>
                         <span>Поиск</span>
-                    </span>
+                    </NavLink>
                     <span
                         className={`${styles.navItem} ${styles.disabled}`}
                         aria-disabled="true"
