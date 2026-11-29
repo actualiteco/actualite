@@ -40,6 +40,8 @@ export interface ActualitecoActualiteInternalFeaturesPostTransportHttpPostWithAu
   is_liked?: boolean;
   /** @example 10 */
   likes_count?: number;
+  /** @example "контент поста-родителя" */
+  parent_content?: string;
   /** @example "123e4567-e89b-12d3-a456-426614174000" */
   parent_id?: string;
   /** @example ["['hello'"," 'world']"] */
@@ -170,6 +172,8 @@ export interface InternalFeaturesPostTransportHttpPostDTOResponse {
   image_url?: string;
   /** @example 10 */
   likes_count?: number;
+  /** @example "контент поста-родителя" */
+  parent_content?: string;
   /** @example "123e4567-e89b-12d3-a456-426614174000" */
   parent_id?: string;
   /** @example ["['hello'"," 'world']"] */
@@ -197,6 +201,8 @@ export interface InternalFeaturesPostTransportHttpPostWithAuthorDTOResponse {
   is_liked?: boolean;
   /** @example 10 */
   likes_count?: number;
+  /** @example "контент поста-родителя" */
+  parent_content?: string;
   /** @example "123e4567-e89b-12d3-a456-426614174000" */
   parent_id?: string;
   /** @example ["['hello'"," 'world']"] */
@@ -275,7 +281,10 @@ export interface InternalFeaturesSearchTransportHttpSearchPostsByQueryRequest {
 export interface InternalFeaturesSearchTransportHttpUserSearchDTOResponse {
   avatar_url?: string;
   display_name?: string;
+  followers_count?: number;
+  following_count?: number;
   /** @example "3fa85f64-5717-4562-b3fc-2c963f66afa6" */
   id?: string;
+  is_following?: boolean;
   username?: string;
 }

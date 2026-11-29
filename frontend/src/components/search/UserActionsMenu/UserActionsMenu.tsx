@@ -15,12 +15,18 @@ import styles from './UserActionsMenu.module.scss';
 interface UserActionsMenuProps {
     userId: string;
     username: string;
+    initialIsFollowing: boolean;
+    onRefresh: () => void;
 }
 
-const UserActionsMenu = ({ userId, username }: UserActionsMenuProps) => {
+const UserActionsMenu = ({
+    userId,
+    username,
+    initialIsFollowing,
+    onRefresh,
+}: UserActionsMenuProps) => {
     const [isOpen, setIsOpen] = useState(false);
-    const [isFollowing, setIsFollowing] = useState<boolean | null>(null);
-    const [isLoading, setIsLoading] = useState(false);
+    const [isFollowing, setIsFollowing] = useState(initialIsFollowing);
     const [isPending, setIsPending] = useState(false);
 
     const wrapperRef = useRef<HTMLDivElement>(null);
@@ -35,6 +41,10 @@ const UserActionsMenu = ({ userId, username }: UserActionsMenuProps) => {
             isMountedRef.current = false;
         };
     }, []);
+
+    useEffect(() => {
+        setIsFollowing(initialIsFollowing);
+    }, [initialIsFollowing]);
 
     const close = useCallback((restoreFocus = false) => {
         setIsOpen(false);
@@ -95,45 +105,22 @@ const UserActionsMenu = ({ userId, username }: UserActionsMenuProps) => {
     }, [close, isOpen]);
 
     useEffect(() => {
-        if (isOpen && !isLoading && isFollowing !== null) {
+        if (isOpen) {
             itemRef.current?.focus();
         }
-    }, [isFollowing, isLoading, isOpen]);
+    }, [isOpen]);
 
-    const handleOpen = async () => {
+    const handleOpen = () => {
         if (isOpen) {
             close();
             return;
         }
 
         setIsOpen(true);
-
-        if (isFollowing !== null || isLoading) {
-            return;
-        }
-
-        setIsLoading(true);
-
-        try {
-            const profile = await ProfileService.getById(userId);
-
-            if (isMountedRef.current) {
-                setIsFollowing(profile.isFollowing === true);
-            }
-        } catch (error) {
-            if (isMountedRef.current) {
-                toast.error(getApiErrorMessage(error, 'Не удалось загрузить профиль'));
-                close(true);
-            }
-        } finally {
-            if (isMountedRef.current) {
-                setIsLoading(false);
-            }
-        }
     };
 
     const handleToggleFollow = async () => {
-        if (isFollowing === null || isPending) {
+        if (isPending) {
             return;
         }
 
@@ -160,19 +147,9 @@ const UserActionsMenu = ({ userId, username }: UserActionsMenuProps) => {
             }
 
             if (parseApiError(error).status === 400) {
-                try {
-                    const profile = await ProfileService.getById(userId);
-
-                    if (isMountedRef.current) {
-                        setIsFollowing(profile.isFollowing === true);
-                        close(true);
-                    }
-                } catch {
-                    if (isMountedRef.current) {
-                        toast.error(getApiErrorMessage(error, 'Не удалось выполнить действие'));
-                    }
-                }
-
+                onRefresh();
+                toast.info('Состояние подписки обновлено');
+                close(true);
                 return;
             }
 
@@ -205,24 +182,16 @@ const UserActionsMenu = ({ userId, username }: UserActionsMenuProps) => {
                     aria-label={`Действия с пользователем @${username}`}
                     onKeyDown={handleMenuKeyDown}
                 >
-                    {isLoading ? (
-                        <span className={styles.status} role="status">
-                            Загрузка…
-                        </span>
-                    ) : isFollowing !== null ? (
-                        <button
-                            ref={itemRef}
-                            type="button"
-                            role="menuitem"
-                            className={styles.item}
-                            onClick={handleToggleFollow}
-                            disabled={isPending}
-                        >
-                            {isPending ? 'Загрузка…' : isFollowing ? 'Отписаться' : 'Подписаться'}
-                        </button>
-                    ) : (
-                        <span className={styles.status}>Не удалось загрузить</span>
-                    )}
+                    <button
+                        ref={itemRef}
+                        type="button"
+                        role="menuitem"
+                        className={styles.item}
+                        onClick={handleToggleFollow}
+                        disabled={isPending}
+                    >
+                        {isPending ? 'Загрузка…' : isFollowing ? 'Отписаться' : 'Подписаться'}
+                    </button>
                 </div>
             )}
         </div>

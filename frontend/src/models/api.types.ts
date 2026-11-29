@@ -21,17 +21,8 @@ export type TokensResponse = InternalFeaturesAuthTransportHttpTokensDTOResponse;
 
 export type CreatePostRequest = InternalFeaturesPostTransportHttpCreatePostDTO;
 
-/**
- * `parent_content` уже отдаётся API, но пока отсутствует в swagger.json,
- * поэтому дополняем сгенерированный тип локально до обновления спецификации.
- */
-export type CreatedPost = InternalFeaturesPostTransportHttpPostDTOResponse & {
-    parent_content?: string | null;
-};
-
-export type Post = InternalFeaturesPostTransportHttpPostWithAuthorDTOResponse & {
-    parent_content?: string | null;
-};
+export type CreatedPost = InternalFeaturesPostTransportHttpPostDTOResponse;
+export type Post = InternalFeaturesPostTransportHttpPostWithAuthorDTOResponse;
 export type PostsPage = InternalFeaturesPostTransportHttpPostsWithPaginationDTOResponse;
 
 export type Profile = InternalFeaturesProfileTransportHttpProfileResponse;

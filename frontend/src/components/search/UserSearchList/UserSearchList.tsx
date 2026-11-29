@@ -13,11 +13,19 @@ interface UserSearchListProps {
     error: string | null;
     currentUserId: string | null;
     onRetry: () => void;
+    onRefresh: () => void;
 }
 
 const getDisplayName = (user: SearchUser): string => user.displayName?.trim() || user.username;
 
-const UserSearchList = ({ users, status, error, currentUserId, onRetry }: UserSearchListProps) => {
+const UserSearchList = ({
+    users,
+    status,
+    error,
+    currentUserId,
+    onRetry,
+    onRefresh,
+}: UserSearchListProps) => {
     if (status === 'loading' || (status === 'idle' && users.length === 0)) {
         return (
             <div
@@ -74,7 +82,12 @@ const UserSearchList = ({ users, status, error, currentUserId, onRetry }: UserSe
                             </Link>
 
                             {currentUserId && user.id !== currentUserId && (
-                                <UserActionsMenu userId={user.id} username={user.username} />
+                                <UserActionsMenu
+                                    userId={user.id}
+                                    username={user.username}
+                                    initialIsFollowing={user.isFollowing}
+                                    onRefresh={onRefresh}
+                                />
                             )}
                         </div>
                     </li>

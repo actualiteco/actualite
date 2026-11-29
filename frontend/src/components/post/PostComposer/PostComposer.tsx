@@ -88,7 +88,7 @@ const PostComposer: FC<PostComposerProps> = ({
                 likes_count: created.likes_count ?? 0,
                 is_liked: false,
                 parent_id: created.parent_id ?? parentId,
-                parent_content: parentContent ?? null,
+                parent_content: parentContent,
                 user_id: created.user_id ?? userId ?? undefined,
                 username: username ?? undefined,
                 display_name: displayName ?? username ?? undefined,

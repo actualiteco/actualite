@@ -5,6 +5,7 @@ export interface SearchUser {
     username: string;
     displayName: string | null;
     avatarUrl: string | null;
+    isFollowing: boolean;
 }
 
 export const toSearchUser = (dto: SearchUserDTO): SearchUser => ({
@@ -12,4 +13,5 @@ export const toSearchUser = (dto: SearchUserDTO): SearchUser => ({
     username: dto.username ?? '',
     displayName: dto.display_name ?? null,
     avatarUrl: dto.avatar_url ?? null,
+    isFollowing: dto.is_following === true,
 });

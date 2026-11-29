@@ -48,6 +48,7 @@ const UserSearchPanel = ({ query, currentUserId }: UserSearchPanelProps) => {
             error={error}
             currentUserId={currentUserId}
             onRetry={retry}
+            onRefresh={retry}
         />
     );
 };
