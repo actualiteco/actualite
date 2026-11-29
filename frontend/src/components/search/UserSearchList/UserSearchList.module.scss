@@ -10,17 +10,34 @@
 }
 
 .row {
+    --user-actions-opacity: 0;
+
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 6px;
+    color: inherit;
+    transition: background-color 160ms ease;
+
+    &:hover,
+    &:focus-within {
+        background: var(--bg-hover);
+        --user-actions-opacity: 1;
+    }
+
+    @media (hover: none) {
+        --user-actions-opacity: 0.7;
+    }
+}
+
+.profileLink {
+    flex: 1;
+    min-width: 0;
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 12px 6px;
     color: inherit;
     text-decoration: none;
-    transition: background-color 160ms ease;
-
-    &:hover {
-        background: var(--bg-hover);
-    }
 }
 
 .info {

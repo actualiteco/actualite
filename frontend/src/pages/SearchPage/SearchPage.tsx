@@ -35,12 +35,21 @@ const getTab = (value: string | null): SearchTab => {
 
 interface UserSearchPanelProps {
     query: string;
+    currentUserId: string | null;
 }
 
-const UserSearchPanel = ({ query }: UserSearchPanelProps) => {
+const UserSearchPanel = ({ query, currentUserId }: UserSearchPanelProps) => {
     const { users, status, error, retry } = useUserSearch(query);
 
-    return <UserSearchList users={users} status={status} error={error} onRetry={retry} />;
+    return (
+        <UserSearchList
+            users={users}
+            status={status}
+            error={error}
+            currentUserId={currentUserId}
+            onRetry={retry}
+        />
+    );
 };
 
 const SearchPage = () => {
@@ -326,7 +335,13 @@ const SearchPage = () => {
             )}
 
             <div className={styles.results}>
-                {isUsersTab && userQuery && <UserSearchPanel key={userQuery} query={userQuery} />}
+                {isUsersTab && userQuery && (
+                    <UserSearchPanel
+                        key={userQuery}
+                        query={userQuery}
+                        currentUserId={currentUserId}
+                    />
+                )}
 
                 {isPostsTab && !activeError && hasHashtags && (
                     <PostSearchResults

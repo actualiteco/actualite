@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import UserActionsMenu from '@components/search/UserActionsMenu/UserActionsMenu';
 import Avatar from '@components/shared/Avatar/Avatar';
 import Button from '@components/shared/Button/Button';
 import type { SearchUser } from '@models/Search';
@@ -10,12 +11,13 @@ interface UserSearchListProps {
     users: SearchUser[];
     status: UserSearchStatus;
     error: string | null;
+    currentUserId: string | null;
     onRetry: () => void;
 }
 
 const getDisplayName = (user: SearchUser): string => user.displayName?.trim() || user.username;
 
-const UserSearchList = ({ users, status, error, onRetry }: UserSearchListProps) => {
+const UserSearchList = ({ users, status, error, currentUserId, onRetry }: UserSearchListProps) => {
     if (status === 'loading' || (status === 'idle' && users.length === 0)) {
         return (
             <div
@@ -62,13 +64,19 @@ const UserSearchList = ({ users, status, error, onRetry }: UserSearchListProps) 
 
                 return (
                     <li className={styles.item} key={user.id}>
-                        <Link to={getProfilePath(user.id)} className={styles.row}>
-                            <Avatar url={user.avatarUrl} name={name} size={44} />
-                            <span className={styles.info}>
-                                <span className={styles.name}>{name}</span>
-                                <span className={styles.username}>@{user.username}</span>
-                            </span>
-                        </Link>
+                        <div className={styles.row}>
+                            <Link to={getProfilePath(user.id)} className={styles.profileLink}>
+                                <Avatar url={user.avatarUrl} name={name} size={44} />
+                                <span className={styles.info}>
+                                    <span className={styles.name}>{name}</span>
+                                    <span className={styles.username}>@{user.username}</span>
+                                </span>
+                            </Link>
+
+                            {user.id !== currentUserId && (
+                                <UserActionsMenu userId={user.id} username={user.username} />
+                            )}
+                        </div>
                     </li>
                 );
             })}
