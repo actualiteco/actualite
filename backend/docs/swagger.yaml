@@ -45,6 +45,9 @@ definitions:
       likes_count:
         example: 10
         type: integer
+      parent_content:
+        example: контент поста-родителя
+        type: string
       parent_id:
         example: 123e4567-e89b-12d3-a456-426614174000
         type: string
@@ -239,6 +242,9 @@ definitions:
       likes_count:
         example: 10
         type: integer
+      parent_content:
+        example: контент поста-родителя
+        type: string
       parent_id:
         example: 123e4567-e89b-12d3-a456-426614174000
         type: string
@@ -282,6 +288,9 @@ definitions:
       likes_count:
         example: 10
         type: integer
+      parent_content:
+        example: контент поста-родителя
+        type: string
       parent_id:
         example: 123e4567-e89b-12d3-a456-426614174000
         type: string
@@ -396,9 +405,15 @@ definitions:
         type: string
       display_name:
         type: string
+      followers_count:
+        type: integer
+      following_count:
+        type: integer
       id:
         example: 3fa85f64-5717-4562-b3fc-2c963f66afa6
         type: string
+      is_following:
+        type: boolean
       username:
         type: string
     type: object

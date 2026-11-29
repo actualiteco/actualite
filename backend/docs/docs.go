@@ -1789,6 +1789,10 @@ const docTemplate = `{
                     "type": "integer",
                     "example": 10
                 },
+                "parent_content": {
+                    "type": "string",
+                    "example": "контент поста-родителя"
+                },
                 "parent_id": {
                     "type": "string",
                     "example": "123e4567-e89b-12d3-a456-426614174000"
@@ -2058,6 +2062,10 @@ const docTemplate = `{
                     "type": "integer",
                     "example": 10
                 },
+                "parent_content": {
+                    "type": "string",
+                    "example": "контент поста-родителя"
+                },
                 "parent_id": {
                     "type": "string",
                     "example": "123e4567-e89b-12d3-a456-426614174000"
@@ -2116,6 +2124,10 @@ const docTemplate = `{
                 "likes_count": {
                     "type": "integer",
                     "example": 10
+                },
+                "parent_content": {
+                    "type": "string",
+                    "example": "контент поста-родителя"
                 },
                 "parent_id": {
                     "type": "string",
@@ -2281,9 +2293,18 @@ const docTemplate = `{
                 "display_name": {
                     "type": "string"
                 },
+                "followers_count": {
+                    "type": "integer"
+                },
+                "following_count": {
+                    "type": "integer"
+                },
                 "id": {
                     "type": "string",
                     "example": "3fa85f64-5717-4562-b3fc-2c963f66afa6"
+                },
+                "is_following": {
+                    "type": "boolean"
                 },
                 "username": {
                     "type": "string"
