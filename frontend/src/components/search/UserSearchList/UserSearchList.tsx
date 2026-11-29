@@ -1,7 +1,6 @@
 import { Link } from 'react-router-dom';
 import Avatar from '@components/shared/Avatar/Avatar';
 import Button from '@components/shared/Button/Button';
-import EmptyState from '@components/shared/EmptyState/EmptyState';
 import type { SearchUser } from '@models/Search';
 import type { UserSearchStatus } from '@hooks/useUserSearch';
 import { getProfilePath } from '@router/paths';
@@ -39,21 +38,17 @@ const UserSearchList = ({ users, status, error, onRetry }: UserSearchListProps) 
 
     if (status === 'error') {
         return (
-            <EmptyState title="Не удалось выполнить поиск">
-                <p>{error}</p>
-                <Button variant="outlined" onClick={onRetry}>
+            <div className={styles.message}>
+                <p>{error ?? 'Не удалось выполнить поиск'}</p>
+                <Button variant="text" onClick={onRetry}>
                     Повторить
                 </Button>
-            </EmptyState>
+            </div>
         );
     }
 
     if (status === 'success' && users.length === 0) {
-        return (
-            <EmptyState title="Пользователи не найдены">
-                <p>Попробуйте изменить запрос.</p>
-            </EmptyState>
-        );
+        return <p className={styles.emptyMessage}>Ничего не найдено</p>;
     }
 
     if (users.length === 0) {

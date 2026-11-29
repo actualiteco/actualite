@@ -27,6 +27,7 @@ const PostSearchResults = ({
             currentUserId={currentUserId}
             emptyTitle={emptyTitle}
             emptyText={emptyText}
+            compactEmpty
             showParentLink
             onLoadMore={feed.loadMore}
             onPostChange={feed.update}

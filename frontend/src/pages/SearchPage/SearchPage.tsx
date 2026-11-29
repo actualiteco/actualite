@@ -3,14 +3,12 @@ import { useSearchParams } from 'react-router-dom';
 import AppLayout from '@components/layout/AppLayout/AppLayout';
 import PostSearchResults from '@components/search/PostSearchResults/PostSearchResults';
 import UserSearchList from '@components/search/UserSearchList/UserSearchList';
-import Button from '@components/shared/Button/Button';
-import EmptyState from '@components/shared/EmptyState/EmptyState';
 import TextField from '@components/shared/TextField/TextField';
 import { useDebouncedValue } from '@hooks/useDebouncedValue';
 import { useUserSearch } from '@hooks/useUserSearch';
 import { SearchService } from '@services/SearchService';
 import { useAuthStore } from '@stores/useAuthStore';
-import { formatHashtag, joinHashtags, parseHashtags } from '@utils/hashtags.utils';
+import { joinHashtags, parseHashtags } from '@utils/hashtags.utils';
 import styles from './SearchPage.module.scss';
 
 type SearchTab = 'users' | 'posts' | 'text';
@@ -31,6 +29,7 @@ const getTab = (value: string | null): SearchTab => {
     if (value === 'posts' || value === 'text') {
         return value;
     }
+
     return 'users';
 };
 
@@ -215,10 +214,6 @@ const SearchPage = () => {
     const hasHashtags = hashtagsRaw !== '' && parsedHashtags.tags.length > 0;
 
     const changeTab = (nextTab: SearchTab) => {
-        if (nextTab !== 'posts') {
-            setHashtagsError(null);
-        }
-
         updateParams({
             [TAB_PARAM]: nextTab === 'users' ? null : nextTab,
         });
@@ -226,22 +221,26 @@ const SearchPage = () => {
 
     const isUsersTab = tab === 'users';
     const isPostsTab = tab === 'posts';
+    const isTextTab = tab === 'text';
     const activeValue = isUsersTab ? userInput : isPostsTab ? hashtagsInput : textInput;
     const setActiveValue = isUsersTab ? setUserInput : isPostsTab ? setHashtagsInput : setTextInput;
-
-    const label = isUsersTab ? 'Никнейм' : isPostsTab ? 'Хэштеги' : 'Текст';
     const placeholder = isUsersTab
-        ? 'Например, user'
+        ? 'Никнейм или имя'
         : isPostsTab
-          ? 'Например, #postgresql, #dbml'
-          : 'Например, первый пост';
-    const hint = isUsersTab
-        ? 'Регистр не важен'
+          ? '#postgresql, #dbml'
+          : 'Слова из поста';
+    const ariaLabel = isUsersTab
+        ? 'Поиск людей'
         : isPostsTab
-          ? 'Через запятую или пробел'
-          : 'Поиск по содержимому постов';
+          ? 'Поиск по хэштегам'
+          : 'Поиск по тексту';
     const activeError = isPostsTab ? (hashtagsError ?? parsedHashtags.error) : null;
-    const canSubmit = activeValue.trim().length > 0;
+    const hasActiveQuery = isUsersTab
+        ? Boolean(userQuery)
+        : isPostsTab
+          ? hasHashtags
+          : Boolean(textQuery);
+    const showLiveHint = !hasActiveQuery && !activeError;
 
     const handleSubmit = (event: FormEvent) => {
         event.preventDefault();
@@ -251,40 +250,41 @@ const SearchPage = () => {
             return;
         }
 
-        if (isPostsTab) {
-            const nextHashtags = hashtagsInput.trim();
-
-            if (!nextHashtags) {
-                setHashtagsError(null);
-                updateParams({ [HASHTAGS_PARAM]: null });
-                return;
-            }
-
-            const parsed = parseHashtags(nextHashtags);
-
-            if (parsed.error) {
-                setHashtagsError(parsed.error);
-                return;
-            }
-
-            setHashtagsError(null);
-
-            if (parsed.isEmpty) {
-                updateParams({ [HASHTAGS_PARAM]: null });
-                return;
-            }
-
-            updateParams({ [HASHTAGS_PARAM]: nextHashtags });
+        if (isTextTab) {
+            updateParams({ [TEXT_PARAM]: textInput.trim() || null });
             return;
         }
 
-        updateParams({ [TEXT_PARAM]: textInput.trim() || null });
+        const nextHashtags = hashtagsInput.trim();
+
+        if (!nextHashtags) {
+            setHashtagsError(null);
+            updateParams({ [HASHTAGS_PARAM]: null });
+            return;
+        }
+
+        const parsed = parseHashtags(nextHashtags);
+
+        if (parsed.error) {
+            setHashtagsError(parsed.error);
+            return;
+        }
+
+        setHashtagsError(null);
+
+        if (parsed.isEmpty) {
+            updateParams({ [HASHTAGS_PARAM]: null });
+            return;
+        }
+
+        updateParams({ [HASHTAGS_PARAM]: nextHashtags });
     };
 
     const handleInputChange = (
         event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
     ) => {
         setActiveValue(event.target.value);
+
         if (isPostsTab) {
             setHashtagsError(null);
         }
@@ -310,9 +310,8 @@ const SearchPage = () => {
             <form className={styles.form} onSubmit={handleSubmit} noValidate>
                 <TextField
                     className={styles.field}
-                    label={label}
+                    ariaLabel={ariaLabel}
                     placeholder={placeholder}
-                    hint={hint}
                     name="search"
                     value={activeValue}
                     onChange={handleInputChange}
@@ -320,74 +319,36 @@ const SearchPage = () => {
                     touched={Boolean(activeError)}
                     autoComplete="off"
                 />
-                <Button type="submit" className={styles.submit} disabled={!canSubmit}>
-                    Найти
-                </Button>
             </form>
 
-            <div className={styles.results}>
-                {isUsersTab &&
-                    (userQuery ? (
-                        <UserSearchPanel key={userQuery} query={userQuery} />
-                    ) : (
-                        <EmptyState title="Поиск людей">
-                            <p>Начните вводить никнейм — результаты появятся автоматически.</p>
-                        </EmptyState>
-                    ))}
+            {showLiveHint && (
+                <p className={styles.liveHint}>Начните вводить — результаты появятся сразу.</p>
+            )}
 
-                {isPostsTab && (
-                    <>
-                        {hashtagsError || parsedHashtags.error ? (
-                            <EmptyState title="Проверьте хэштег">
-                                <p>Исправьте запрос, чтобы увидеть результаты.</p>
-                            </EmptyState>
-                        ) : hasHashtags ? (
-                            <>
-                                <p className={styles.summary}>
-                                    Посты по хэштегам:{' '}
-                                    {parsedHashtags.tags.map(formatHashtag).join(', ')}
-                                </p>
-                                <PostSearchResults
-                                    key={hashtagsQuery}
-                                    fetchPage={(page, pageSize) =>
-                                        SearchService.searchPostsByHashtags(
-                                            hashtagsQuery,
-                                            page,
-                                            pageSize,
-                                        )
-                                    }
-                                    currentUserId={currentUserId}
-                                    emptyTitle="Посты не найдены"
-                                    emptyText="Попробуйте другой хэштег."
-                                />
-                            </>
-                        ) : (
-                            <EmptyState title="Поиск по хэштегам">
-                                <p>
-                                    Введите хэштег, например #postgresql. Результаты появятся
-                                    автоматически.
-                                </p>
-                            </EmptyState>
-                        )}
-                    </>
+            <div className={styles.results}>
+                {isUsersTab && userQuery && <UserSearchPanel key={userQuery} query={userQuery} />}
+
+                {isPostsTab && !activeError && hasHashtags && (
+                    <PostSearchResults
+                        key={hashtagsQuery}
+                        fetchPage={(page, pageSize) =>
+                            SearchService.searchPostsByHashtags(hashtagsQuery, page, pageSize)
+                        }
+                        currentUserId={currentUserId}
+                        emptyTitle="Ничего не найдено"
+                    />
                 )}
 
-                {tab === 'text' &&
-                    (textQuery ? (
-                        <PostSearchResults
-                            key={textQuery}
-                            fetchPage={(page, pageSize) =>
-                                SearchService.searchPostsByText(textQuery, page, pageSize)
-                            }
-                            currentUserId={currentUserId}
-                            emptyTitle="Посты не найдены"
-                            emptyText="Попробуйте изменить запрос."
-                        />
-                    ) : (
-                        <EmptyState title="Поиск по тексту">
-                            <p>Введите фразу — результаты появятся автоматически.</p>
-                        </EmptyState>
-                    ))}
+                {isTextTab && textQuery && (
+                    <PostSearchResults
+                        key={textQuery}
+                        fetchPage={(page, pageSize) =>
+                            SearchService.searchPostsByText(textQuery, page, pageSize)
+                        }
+                        currentUserId={currentUserId}
+                        emptyTitle="Ничего не найдено"
+                    />
+                )}
             </div>
         </AppLayout>
     );

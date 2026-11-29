@@ -3,6 +3,7 @@ import styles from './TextField.module.scss';
 
 interface TextFieldProps {
     label?: string;
+    ariaLabel?: string;
     hint?: ReactNode;
     prefix?: string;
     reserveError?: boolean;
@@ -29,6 +30,7 @@ interface TextFieldProps {
 
 const TextField: FC<TextFieldProps> = ({
     label,
+    ariaLabel,
     hint,
     prefix,
     reserveError = false,
@@ -55,6 +57,7 @@ const TextField: FC<TextFieldProps> = ({
         id,
         className: `${styles.input} ${textarea ? styles.textarea : ''}`,
         'aria-invalid': hasError ? true : undefined,
+        'aria-label': ariaLabel,
         ...(props as any),
     };
 

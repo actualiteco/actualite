@@ -15,6 +15,7 @@ interface PostListProps {
     mode?: 'infinite' | 'button';
     emptyTitle: string;
     emptyText?: string;
+    compactEmpty?: boolean;
     showParentLink?: boolean;
     onLoadMore: () => void;
     onPostChange: (post: Post) => void;
@@ -70,6 +71,7 @@ const PostList: FC<PostListProps> = ({
     mode = 'infinite',
     emptyTitle,
     emptyText,
+    compactEmpty = false,
     showParentLink = false,
     onLoadMore,
     onPostChange,
@@ -103,11 +105,14 @@ const PostList: FC<PostListProps> = ({
                 </div>
             )}
 
-            {isEmpty && (
-                <EmptyState title={emptyTitle}>
-                    {emptyText && <p>{emptyText}</p>}
-                </EmptyState>
-            )}
+            {isEmpty &&
+                (compactEmpty ? (
+                    <p className={styles.compactEmpty}>{emptyTitle}</p>
+                ) : (
+                    <EmptyState title={emptyTitle}>
+                        {emptyText && <p>{emptyText}</p>}
+                    </EmptyState>
+                ))}
 
             {isLoading && !isInitialLoading && (
                 <div className={styles.status}>Загрузка…</div>

@@ -9,6 +9,15 @@
   color: var(--error);
 }
 
+.compactEmpty {
+  margin: 0;
+  padding: 28px 0;
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.4;
+  text-align: center;
+}
+
 .more {
   display: flex;
   justify-content: center;
