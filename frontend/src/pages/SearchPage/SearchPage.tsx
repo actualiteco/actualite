@@ -1,5 +1,5 @@
 import React, { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useLocation, useNavigationType, useSearchParams } from 'react-router-dom';
 import AppLayout from '@components/layout/AppLayout/AppLayout';
 import PostSearchResults from '@components/search/PostSearchResults/PostSearchResults';
 import UserSearchList from '@components/search/UserSearchList/UserSearchList';
@@ -54,6 +54,8 @@ const UserSearchPanel = ({ query, currentUserId }: UserSearchPanelProps) => {
 
 const SearchPage = () => {
     const [searchParams, setSearchParams] = useSearchParams();
+    const location = useLocation();
+    const navigationType = useNavigationType();
     const currentUserId = useAuthStore((state) => state.userId);
 
     const tab = getTab(searchParams.get(TAB_PARAM));
@@ -69,6 +71,11 @@ const SearchPage = () => {
     const skipUsersLiveUpdate = useRef(false);
     const skipHashtagsLiveUpdate = useRef(false);
     const skipTextLiveUpdate = useRef(false);
+    const tabRefs = useRef<Record<SearchTab, HTMLButtonElement | null>>({
+        users: null,
+        posts: null,
+        text: null,
+    });
     const userInputRef = useRef(userInput);
     const hashtagsInputRef = useRef(hashtagsInput);
     const textInputRef = useRef(textInput);
@@ -104,6 +111,22 @@ const SearchPage = () => {
         skipTextLiveUpdate.current = true;
         setTextInput(textQuery);
     }, [textQuery]);
+
+    useEffect(() => {
+        if (navigationType !== 'POP') {
+            return;
+        }
+
+        skipUsersLiveUpdate.current = true;
+        setUserInput(userQuery);
+
+        skipHashtagsLiveUpdate.current = true;
+        setHashtagsError(null);
+        setHashtagsInput(hashtagsRaw);
+
+        skipTextLiveUpdate.current = true;
+        setTextInput(textQuery);
+    }, [hashtagsRaw, location.key, navigationType, textQuery, userQuery]);
 
     const updateParams = useCallback(
         (patch: Record<string, string | null>, replace = false) => {
@@ -228,6 +251,34 @@ const SearchPage = () => {
         });
     };
 
+    const handleTabKeyDown = (
+        event: React.KeyboardEvent<HTMLButtonElement>,
+        currentTab: SearchTab,
+    ) => {
+        const tabIds = TABS.map((item) => item.id);
+        const currentIndex = tabIds.indexOf(currentTab);
+        let nextIndex: number | null = null;
+
+        if (event.key === 'ArrowRight') {
+            nextIndex = (currentIndex + 1) % tabIds.length;
+        } else if (event.key === 'ArrowLeft') {
+            nextIndex = (currentIndex - 1 + tabIds.length) % tabIds.length;
+        } else if (event.key === 'Home') {
+            nextIndex = 0;
+        } else if (event.key === 'End') {
+            nextIndex = tabIds.length - 1;
+        }
+
+        if (nextIndex === null) {
+            return;
+        }
+
+        event.preventDefault();
+        const nextTab = tabIds[nextIndex];
+        changeTab(nextTab);
+        tabRefs.current[nextTab]?.focus();
+    };
+
     const isUsersTab = tab === 'users';
     const isPostsTab = tab === 'posts';
     const isTextTab = tab === 'text';
@@ -301,15 +352,27 @@ const SearchPage = () => {
 
     return (
         <AppLayout title="Поиск">
-            <div className={styles.tabs} role="tablist" aria-label="Тип поиска">
+            <div
+                className={styles.tabs}
+                role="tablist"
+                aria-label="Тип поиска"
+                aria-orientation="horizontal"
+            >
                 {TABS.map((item) => (
                     <button
                         key={item.id}
+                        ref={(element) => {
+                            tabRefs.current[item.id] = element;
+                        }}
                         type="button"
                         role="tab"
+                        id={`search-tab-${item.id}`}
+                        aria-controls="search-panel"
                         aria-selected={tab === item.id}
+                        tabIndex={tab === item.id ? 0 : -1}
                         className={`${styles.tab} ${tab === item.id ? styles.tabActive : ''}`}
                         onClick={() => changeTab(item.id)}
+                        onKeyDown={(event) => handleTabKeyDown(event, item.id)}
                     >
                         {item.label}
                     </button>
@@ -334,7 +397,13 @@ const SearchPage = () => {
                 <p className={styles.liveHint}>Начните вводить — результаты появятся сразу.</p>
             )}
 
-            <div className={styles.results}>
+            <div
+                className={styles.results}
+                role="tabpanel"
+                id="search-panel"
+                aria-labelledby={`search-tab-${tab}`}
+                tabIndex={0}
+            >
                 {isUsersTab && userQuery && (
                     <UserSearchPanel
                         key={userQuery}

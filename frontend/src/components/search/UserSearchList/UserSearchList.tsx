@@ -73,7 +73,7 @@ const UserSearchList = ({ users, status, error, currentUserId, onRetry }: UserSe
                                 </span>
                             </Link>
 
-                            {user.id !== currentUserId && (
+                            {currentUserId && user.id !== currentUserId && (
                                 <UserActionsMenu userId={user.id} username={user.username} />
                             )}
                         </div>

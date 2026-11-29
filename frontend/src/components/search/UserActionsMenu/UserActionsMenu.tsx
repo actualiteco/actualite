@@ -1,4 +1,11 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+    FocusEvent,
+    KeyboardEvent as ReactKeyboardEvent,
+    useCallback,
+    useEffect,
+    useRef,
+    useState,
+} from 'react';
 import { toast } from 'react-toastify';
 import Icon from '@components/shared/Icon/Icon';
 import { ProfileService } from '@services/ProfileService';
@@ -36,6 +43,30 @@ const UserActionsMenu = ({ userId, username }: UserActionsMenuProps) => {
             triggerRef.current?.focus();
         }
     }, []);
+
+    const handleBlur = (event: FocusEvent<HTMLDivElement>) => {
+        if (!wrapperRef.current?.contains(event.relatedTarget as Node | null)) {
+            close();
+        }
+    };
+
+    const handleMenuKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
+        if (event.key === 'Escape') {
+            event.preventDefault();
+            close(true);
+            return;
+        }
+
+        if (
+            event.key === 'ArrowDown' ||
+            event.key === 'ArrowUp' ||
+            event.key === 'Home' ||
+            event.key === 'End'
+        ) {
+            event.preventDefault();
+            itemRef.current?.focus();
+        }
+    };
 
     useEffect(() => {
         if (!isOpen) {
@@ -129,8 +160,19 @@ const UserActionsMenu = ({ userId, username }: UserActionsMenuProps) => {
             }
 
             if (parseApiError(error).status === 400) {
-                setIsFollowing(nextIsFollowing);
-                close(true);
+                try {
+                    const profile = await ProfileService.getById(userId);
+
+                    if (isMountedRef.current) {
+                        setIsFollowing(profile.isFollowing === true);
+                        close(true);
+                    }
+                } catch {
+                    if (isMountedRef.current) {
+                        toast.error(getApiErrorMessage(error, 'Не удалось выполнить действие'));
+                    }
+                }
+
                 return;
             }
 
@@ -143,7 +185,7 @@ const UserActionsMenu = ({ userId, username }: UserActionsMenuProps) => {
     };
 
     return (
-        <div className={styles.wrapper} ref={wrapperRef}>
+        <div className={styles.wrapper} ref={wrapperRef} onBlur={handleBlur}>
             <button
                 ref={triggerRef}
                 type="button"
@@ -157,7 +199,12 @@ const UserActionsMenu = ({ userId, username }: UserActionsMenuProps) => {
             </button>
 
             {isOpen && (
-                <div className={styles.menu} role="menu">
+                <div
+                    className={styles.menu}
+                    role="menu"
+                    aria-label={`Действия с пользователем @${username}`}
+                    onKeyDown={handleMenuKeyDown}
+                >
                     {isLoading ? (
                         <span className={styles.status} role="status">
                             Загрузка…
