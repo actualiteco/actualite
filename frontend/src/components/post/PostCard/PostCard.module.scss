@@ -50,10 +50,12 @@
   align-items: center;
   align-self: flex-start;
   gap: 4px;
+  max-width: 100%;
   font-size: 11px;
   letter-spacing: 0.02em;
   color: var(--text-secondary);
   text-decoration: none;
+  overflow-wrap: anywhere;
 
   &:hover {
     color: var(--text-primary);
@@ -77,6 +79,36 @@
   max-height: 420px;
   border: 0.2px solid var(--border-color);
   object-fit: contain;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.tag {
+  max-width: 100%;
+  padding: 2px 6px;
+  border: 0.2px solid var(--border-color);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.4;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  transition:
+    color 160ms ease,
+    background-color 160ms ease,
+    border-color 160ms ease;
+
+  &:hover {
+    border-color: var(--text-primary);
+    background: var(--bg-hover);
+    color: var(--text-primary);
+  }
 }
 
 .actions {
@@ -112,5 +144,11 @@
 
   &:hover:not(:disabled) {
     color: var(--error);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tag {
+    transition: none;
   }
 }

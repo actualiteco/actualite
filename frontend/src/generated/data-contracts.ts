@@ -21,6 +21,69 @@ export interface ActualitecoActualiteInternalCoreDomainInternalError {
   message?: string;
 }
 
+export interface ActualitecoActualiteInternalFeaturesPostTransportHttpPostWithAuthorDTOResponse {
+  /** @example "https://example.com/avatar.jpg" */
+  avatar_url?: string;
+  /** @example "Hello, world!" */
+  content?: string;
+  /** @example "2026-03-25T12:00:41.267Z" */
+  created_at?: string;
+  /** @example "2026-03-25T12:00:41.267Z" */
+  deleted_at?: string;
+  /** @example "test" */
+  display_name?: string;
+  /** @example "3fa85f64-5717-4562-b3fc-2c963f66afa6" */
+  id?: string;
+  /** @example "https://example.com/image.jpg" */
+  image_url?: string;
+  /** @example false */
+  is_liked?: boolean;
+  /** @example 10 */
+  likes_count?: number;
+  /** @example "контент поста-родителя" */
+  parent_content?: string;
+  /** @example "123e4567-e89b-12d3-a456-426614174000" */
+  parent_id?: string;
+  /** @example ["['hello'"," 'world']"] */
+  tags?: string[];
+  /** @example "3fa85f64-5717-4562-b3fc-2c963f66afa6" */
+  user_id?: string;
+  /** @example "testuser" */
+  username?: string;
+}
+
+export interface ActualitecoActualiteInternalFeaturesPostTransportHttpPostsWithPaginationDTOResponse {
+  pagination?: ActualitecoActualiteInternalFeaturesPostTransportHttpPaginationDTO;
+  posts?: ActualitecoActualiteInternalFeaturesPostTransportHttpPostWithAuthorDTOResponse[];
+}
+
+export interface ActualitecoActualiteInternalFeaturesPostTransportHttpPaginationDTO {
+  /** @example 1 */
+  page?: number;
+  /** @example 20 */
+  page_size?: number;
+  /** @example 20 */
+  total?: number;
+  /** @example 100 */
+  total_pages?: number;
+}
+
+export interface InternalFeaturesAuthTransportHttpConfirmEmailDTORequest {
+  /** @example "email-confirmation-token" */
+  token: string;
+}
+
+export interface InternalFeaturesAuthTransportHttpConfirmPasswordResetDTORequest {
+  /**
+   * @minLength 8
+   * @maxLength 64
+   * @example "new_password"
+   */
+  new_password: string;
+  /** @example "reset-token" */
+  token: string;
+}
+
 export interface InternalFeaturesAuthTransportHttpLoginDTO {
   /** @example "test.user@email.com" */
   email: string;
@@ -65,6 +128,11 @@ export interface InternalFeaturesAuthTransportHttpRegisterDTOResponse {
   createdAt?: string;
 }
 
+export interface InternalFeaturesAuthTransportHttpResetPasswordDTORequest {
+  /** @example "test.user@email.com" */
+  email: string;
+}
+
 export interface InternalFeaturesAuthTransportHttpTokensDTOResponse {
   /** @example "new_access_token" */
   access_token?: string;
@@ -104,8 +172,12 @@ export interface InternalFeaturesPostTransportHttpPostDTOResponse {
   image_url?: string;
   /** @example 10 */
   likes_count?: number;
+  /** @example "контент поста-родителя" */
+  parent_content?: string;
   /** @example "123e4567-e89b-12d3-a456-426614174000" */
   parent_id?: string;
+  /** @example ["['hello'"," 'world']"] */
+  tags?: string[];
   /** @example "3fa85f64-5717-4562-b3fc-2c963f66afa6" */
   user_id?: string;
 }
@@ -129,8 +201,12 @@ export interface InternalFeaturesPostTransportHttpPostWithAuthorDTOResponse {
   is_liked?: boolean;
   /** @example 10 */
   likes_count?: number;
+  /** @example "контент поста-родителя" */
+  parent_content?: string;
   /** @example "123e4567-e89b-12d3-a456-426614174000" */
   parent_id?: string;
+  /** @example ["['hello'"," 'world']"] */
+  tags?: string[];
   /** @example "3fa85f64-5717-4562-b3fc-2c963f66afa6" */
   user_id?: string;
   /** @example "testuser" */
@@ -195,4 +271,20 @@ export interface InternalFeaturesProfileTransportHttpUpdateProfileRequest {
 export interface InternalFeaturesProfileTransportHttpUploadAvatarResponse {
   /** @example "http://localhost:8333/3,01637037d6" */
   avatar_url?: string;
+}
+
+export interface InternalFeaturesSearchTransportHttpSearchPostsByQueryRequest {
+  /** @minLength 1 */
+  query: string;
+}
+
+export interface InternalFeaturesSearchTransportHttpUserSearchDTOResponse {
+  avatar_url?: string;
+  display_name?: string;
+  followers_count?: number;
+  following_count?: number;
+  /** @example "3fa85f64-5717-4562-b3fc-2c963f66afa6" */
+  id?: string;
+  is_following?: boolean;
+  username?: string;
 }

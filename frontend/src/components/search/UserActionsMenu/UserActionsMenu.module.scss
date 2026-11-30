@@ -1,0 +1,95 @@
+.wrapper {
+    position: relative;
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+}
+
+.trigger {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: none;
+    border-radius: 2px;
+    background: transparent;
+    color: var(--text-tertiary);
+    opacity: var(--user-actions-opacity, 0.6);
+    cursor: pointer;
+    transition:
+        opacity 160ms ease,
+        color 160ms ease,
+        background-color 160ms ease;
+
+    &:hover {
+        background: var(--bg-hover);
+        color: var(--text-primary);
+    }
+
+    &:focus-visible {
+        outline: 1px solid var(--input-border-focus);
+        outline-offset: 1px;
+        opacity: 1;
+    }
+}
+
+.triggerOpen {
+    background: var(--bg-hover);
+    color: var(--text-primary);
+    opacity: 1;
+}
+
+.menu {
+    position: absolute;
+    top: calc(100% + 4px);
+    right: 0;
+    z-index: 20;
+    min-width: 160px;
+    padding: 4px;
+    border: 0.2px solid var(--border-color);
+    background: var(--bg-primary);
+}
+
+.item {
+    width: 100%;
+    padding: 8px 10px;
+    border: none;
+    background: transparent;
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    font-size: 12px;
+    line-height: 1.3;
+    text-align: left;
+    white-space: nowrap;
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+        background: var(--bg-hover);
+    }
+
+    &:focus-visible {
+        outline: 1px solid var(--input-border-focus);
+        outline-offset: -1px;
+    }
+
+    &:disabled {
+        opacity: 0.5;
+        cursor: default;
+    }
+}
+
+.status {
+    display: block;
+    padding: 8px 10px;
+    color: var(--text-secondary);
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .trigger {
+        transition: none;
+    }
+}

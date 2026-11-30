@@ -105,6 +105,7 @@ const PostDetailPage = () => {
                         placeholder="Написать комментарий"
                         submitLabel="Ответить"
                         parentId={post.id}
+                        parentContent={post.content}
                         onCreated={replies.prepend}
                     />
                     <PostList

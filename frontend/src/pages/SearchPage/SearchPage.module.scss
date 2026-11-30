@@ -1,0 +1,70 @@
+.tabs {
+    display: flex;
+    gap: 22px;
+    margin-bottom: 14px;
+    overflow-x: auto;
+    border-bottom: 0.2px solid var(--border-color);
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+        display: none;
+    }
+}
+
+.tab {
+    padding: 8px 0 10px;
+    border: none;
+    border-bottom: 2px solid transparent;
+    background: transparent;
+    color: var(--text-secondary);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+        color 160ms ease,
+        border-color 160ms ease;
+
+    &:hover {
+        color: var(--text-primary);
+    }
+
+    &:focus-visible {
+        outline: 1px solid var(--input-border-focus);
+        outline-offset: 2px;
+    }
+}
+
+.tabActive {
+    border-bottom-color: var(--text-primary);
+    color: var(--text-primary);
+}
+
+.form {
+    display: block;
+}
+
+.field {
+    width: 100%;
+}
+
+.liveHint {
+    margin: 10px 0 0;
+    color: var(--text-tertiary);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.03em;
+    line-height: 1.4;
+}
+
+.results {
+    margin-top: 10px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tab {
+        transition: none;
+    }
+}

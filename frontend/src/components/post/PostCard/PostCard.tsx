@@ -5,7 +5,7 @@ import PostActionsMenu from '@components/post/PostActionsMenu/PostActionsMenu';
 import Avatar from '@components/shared/Avatar/Avatar';
 import Icon from '@components/shared/Icon/Icon';
 import { PostService } from '@services/PostService';
-import { getPostPath, getProfilePath } from '@router/paths';
+import { getHashtagSearchPath, getPostPath, getProfilePath } from '@router/paths';
 import type { Post } from '@models/api.types';
 import { getApiErrorMessage } from '@utils/error.utils';
 import { formatPostDate } from '@utils/time.utils';
@@ -76,6 +76,11 @@ const PostCard: FC<PostCardProps> = ({
     };
 
     const shouldShowParentLink = showParentLink && Boolean(post.parent_id);
+    const parentPreview = post.parent_content
+        ? truncate(post.parent_content.replace(/\s+/g, ' '), 80)
+        : post.parent_id
+          ? truncate(post.parent_id, 15)
+          : '';
 
     return (
         <article className={styles.card}>
@@ -103,10 +108,10 @@ const PostCard: FC<PostCardProps> = ({
                     {isOwn && <PostActionsMenu isDeleting={isDeleting} onDelete={handleDelete} />}
                 </div>
 
-                {shouldShowParentLink && (
+                {shouldShowParentLink && parentPreview && (
                     <Link to={getPostPath(post.parent_id!)} className={styles.replyTo}>
                         <Icon name="reply" size={12} />
-                        В ответ на пост: "{truncate(post.parent_id!, 15)}"
+                        В ответ на пост: "{parentPreview}"
                     </Link>
                 )}
 
@@ -116,6 +121,20 @@ const PostCard: FC<PostCardProps> = ({
 
                 {post.image_url && (
                     <img className={styles.image} src={post.image_url} alt="Изображение к посту" />
+                )}
+
+                {post.tags && post.tags.length > 0 && (
+                    <div className={styles.tags}>
+                        {post.tags.map((tag) => (
+                            <Link
+                                key={tag}
+                                to={getHashtagSearchPath(tag)}
+                                className={styles.tag}
+                            >
+                                #{tag}
+                            </Link>
+                        ))}
+                    </div>
                 )}
 
                 <div className={styles.actions}>

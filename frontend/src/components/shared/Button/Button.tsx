@@ -14,12 +14,15 @@ const Button: FC<ButtonProps> = ({
     isLoading = false,
     disabled,
     type = 'button',
+    className = '',
     ...props
 }) => {
     return (
         <button
             type={type}
-            className={`${styles.button} ${styles[variant]} ${fullWidth ? styles.fullWidth : ''}`}
+            className={`${styles.button} ${styles[variant]} ${
+                fullWidth ? styles.fullWidth : ''
+            } ${className}`}
             disabled={disabled || isLoading}
             {...props}
         >

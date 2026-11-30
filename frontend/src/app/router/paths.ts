@@ -4,6 +4,7 @@ export enum AppRoutes {
     POST = 'post',
     PROFILE = 'profile',
     OTHERS_PROFILE = 'others_profile',
+    SEARCH = 'search',
 }
 
 export const RoutePath: Record<AppRoutes, string> = {
@@ -12,7 +13,17 @@ export const RoutePath: Record<AppRoutes, string> = {
     [AppRoutes.POST]: '/post/:id',
     [AppRoutes.PROFILE]: '/profile',
     [AppRoutes.OTHERS_PROFILE]: '/profile/:id',
+    [AppRoutes.SEARCH]: '/search',
 };
 
 export const getPostPath = (postId: string): string => `/post/${postId}`;
 export const getProfilePath = (userId: string): string => `/profile/${userId}`;
+
+export const getHashtagSearchPath = (tag: string): string => {
+    const params = new URLSearchParams({
+        tab: 'posts',
+        hashtags: tag.replace(/^#+/, ''),
+    });
+
+    return `${RoutePath[AppRoutes.SEARCH]}?${params.toString()}`;
+};

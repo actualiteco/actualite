@@ -10,6 +10,8 @@ import type {
     InternalFeaturesPostTransportHttpPostsWithPaginationDTOResponse,
     InternalFeaturesProfileTransportHttpProfileResponse,
     InternalFeaturesProfileTransportHttpUpdateProfileRequest,
+    InternalFeaturesSearchTransportHttpSearchPostsByQueryRequest,
+    InternalFeaturesSearchTransportHttpUserSearchDTOResponse,
 } from '@generated/data-contracts';
 
 export type LoginRequest = InternalFeaturesAuthTransportHttpLoginDTO;
@@ -18,10 +20,13 @@ export type RegisterResponse = InternalFeaturesAuthTransportHttpRegisterDTORespo
 export type TokensResponse = InternalFeaturesAuthTransportHttpTokensDTOResponse;
 
 export type CreatePostRequest = InternalFeaturesPostTransportHttpCreatePostDTO;
-export type CreatedPost = InternalFeaturesPostTransportHttpPostDTOResponse;
 
+export type CreatedPost = InternalFeaturesPostTransportHttpPostDTOResponse;
 export type Post = InternalFeaturesPostTransportHttpPostWithAuthorDTOResponse;
 export type PostsPage = InternalFeaturesPostTransportHttpPostsWithPaginationDTOResponse;
 
 export type Profile = InternalFeaturesProfileTransportHttpProfileResponse;
 export type UpdateProfileRequest = InternalFeaturesProfileTransportHttpUpdateProfileRequest;
+
+export type SearchUserDTO = InternalFeaturesSearchTransportHttpUserSearchDTOResponse;
+export type SearchPostsByQueryRequest = InternalFeaturesSearchTransportHttpSearchPostsByQueryRequest;
