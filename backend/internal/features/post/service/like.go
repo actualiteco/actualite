@@ -29,6 +29,10 @@ func (s *PostsService) Unlike(ctx context.Context, userID, postID uuid.UUID) err
 		if err := s.postsRepo.Unlike(ctx, userID, postID); err != nil {
 			return fmt.Errorf("unlike post: %w", err)
 		}
+
+		if err := s.notifRepo.DeleteLike(ctx, userID, postID); err != nil {
+			return fmt.Errorf("delete like notification: %w", err)
+		}
 		return nil
 	})
 }

@@ -24,6 +24,7 @@ type txManager interface {
 
 type notificationsRepo interface {
 	Create(ctx context.Context, n domain.Notification) error
+	DeleteFollow(ctx context.Context, actorID, recipientID uuid.UUID) error
 }
 
 type usersRepo interface {

@@ -2,6 +2,7 @@ package users_repository
 
 import (
 	"actualiteco/actualite/internal/core/domain"
+	postgres_pool "actualiteco/actualite/internal/core/repository/postgres"
 	"context"
 	"fmt"
 	"uuid"
@@ -16,7 +17,8 @@ func (r *UsersRepository) Unfollow(ctx context.Context, followerID, followingID 
 	WHERE follower_id = $1 AND following_id = $2
 	`
 
-	tag, err := r.ConnPool.Exec(ctxTimeout, query, followerID.String(), followingID.String())
+	executor := postgres_pool.ExecutorFromContext(ctxTimeout, r.ConnPool)
+	tag, err := executor.Exec(ctxTimeout, query, followerID.String(), followingID.String())
 	if err != nil {
 		return fmt.Errorf("exec query: %w", err)
 	}

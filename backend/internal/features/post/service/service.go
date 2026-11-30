@@ -31,6 +31,8 @@ type PostsRepository interface {
 
 type notificationsRepo interface {
 	Create(ctx context.Context, n domain.Notification) error
+	DeleteLike(ctx context.Context, actorID, postID uuid.UUID) error
+	DeleteComment(ctx context.Context, commentID uuid.UUID) error
 }
 
 type txManager interface {
