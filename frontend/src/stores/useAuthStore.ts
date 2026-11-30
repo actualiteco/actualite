@@ -3,6 +3,7 @@ import { persist } from 'zustand/middleware';
 import { AuthService } from '@services/AuthService';
 import { ProfileService } from '@services/ProfileService';
 import { resetSessionExpiredFlag, setUnauthorizedHandler } from '@api/api';
+import { useNotificationStore } from '@stores/useNotificationStore';
 import type { Profile } from '@models/Profile';
 import { clearTokens, getAccessToken, hasSession, setTokens } from '@utils/token.utils';
 
@@ -95,6 +96,7 @@ export const useAuthStore = create<AuthState>()(
 
             clearSession() {
                 clearTokens();
+                useNotificationStore.getState().reset();
                 set({ ...initialState });
             },
 

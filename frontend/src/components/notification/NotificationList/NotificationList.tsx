@@ -1,0 +1,122 @@
+import React, { FC, useEffect, useRef } from 'react';
+import NotificationItem from '@components/notification/NotificationItem/NotificationItem';
+import Button from '@components/shared/Button/Button';
+import EmptyState from '@components/shared/EmptyState/EmptyState';
+import type { Notification } from '@models/Notification';
+import styles from './NotificationList.module.scss';
+
+interface NotificationListProps {
+    notifications: Notification[];
+    unreadIds: ReadonlySet<string>;
+    isLoading: boolean;
+    error: string | null;
+    hasMore: boolean;
+    loadedOnce: boolean;
+    onLoadMore: () => void;
+}
+
+const Sentinel: FC<{
+    onVisible: () => void;
+    watch: number;
+}> = ({ onVisible, watch }) => {
+    const ref = useRef<HTMLDivElement>(null);
+    const callback = useRef(onVisible);
+
+    callback.current = onVisible;
+
+    useEffect(() => {
+        const element = ref.current;
+
+        if (!element) {
+            return undefined;
+        }
+
+        const observer = new IntersectionObserver(
+            (entries) => {
+                if (entries.some((entry) => entry.isIntersecting)) {
+                    callback.current();
+                }
+            },
+            { rootMargin: '200px' },
+        );
+
+        observer.observe(element);
+
+        return () => observer.disconnect();
+    }, [watch]);
+
+    return <div ref={ref} className={styles.sentinel} aria-hidden="true" />;
+};
+
+const NotificationList: FC<NotificationListProps> = ({
+    notifications,
+    unreadIds,
+    isLoading,
+    error,
+    hasMore,
+    loadedOnce,
+    onLoadMore,
+}) => {
+    const isEmpty = loadedOnce && notifications.length === 0;
+    const isInitialLoading = isLoading && !loadedOnce && notifications.length === 0;
+
+    return (
+        <div>
+            {notifications.length > 0 && (
+                <ul className={styles.list} aria-label="Уведомления">
+                    {notifications.map((notification) => (
+                        <li key={notification.id} className={styles.listItem}>
+                            <NotificationItem
+                                notification={notification}
+                                isUnread={unreadIds.has(notification.id)}
+                            />
+                        </li>
+                    ))}
+                </ul>
+            )}
+
+            {isInitialLoading && (
+                <div
+                    className={styles.skeletonList}
+                    role="status"
+                    aria-label="Загрузка уведомлений"
+                >
+                    {[0, 1, 2].map((item) => (
+                        <div className={styles.skeletonRow} key={item}>
+                            <div className={styles.skeletonAvatar} />
+                            <div className={styles.skeletonLines}>
+                                <div className={styles.skeletonText} />
+                                <div className={styles.skeletonTime} />
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            )}
+
+            {isEmpty && (
+                <EmptyState title="Уведомлений пока нет">
+                    <p>Здесь появятся подписки, лайки и комментарии.</p>
+                </EmptyState>
+            )}
+
+            {isLoading && !isInitialLoading && <div className={styles.status}>Загрузка…</div>}
+
+            {error && (
+                <div className={styles.more}>
+                    <div>
+                        <p className={`${styles.status} ${styles.error}`}>{error}</p>
+                        <Button variant="outlined" onClick={onLoadMore}>
+                            Повторить
+                        </Button>
+                    </div>
+                </div>
+            )}
+
+            {!error && !isLoading && hasMore && notifications.length > 0 && (
+                <Sentinel onVisible={onLoadMore} watch={notifications.length} />
+            )}
+        </div>
+    );
+};
+
+export default NotificationList;

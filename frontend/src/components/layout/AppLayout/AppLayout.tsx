@@ -1,7 +1,9 @@
 import React, { FC, ReactNode, useEffect } from 'react';
 import { NavLink, Link, useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
+import { useUnreadNotifications } from '@hooks/useUnreadNotifications';
 import { useAuthStore } from '@stores/useAuthStore';
+import { useNotificationStore } from '@stores/useNotificationStore';
 import Icon from '@components/shared/Icon/Icon';
 import { RoutePath } from '@router/paths';
 import styles from './AppLayout.module.scss';
@@ -20,6 +22,9 @@ const AppLayout: FC<AppLayoutProps> = ({ title, showBack = false, children }) =>
     const logout = useAuthStore((state) => state.logout);
     const userId = useAuthStore((state) => state.userId);
     const loadProfile = useAuthStore((state) => state.loadProfile);
+    const unreadCount = useNotificationStore((state) => state.unreadCount);
+
+    useUnreadNotifications(Boolean(userId));
 
     useEffect(() => {
         if (!userId) {
@@ -47,14 +52,17 @@ const AppLayout: FC<AppLayoutProps> = ({ title, showBack = false, children }) =>
                         <span className={styles.navIcon}><Icon name="search" size={16} /></span>
                         <span>Поиск</span>
                     </NavLink>
-                    <span
-                        className={`${styles.navItem} ${styles.disabled}`}
-                        aria-disabled="true"
-                        title="Скоро"
-                    >
-                        <span className={styles.navIcon}><Icon name="bell" size={16} /></span>
+                    <NavLink to={RoutePath.notifications} end className={navClass}>
+                        <span className={styles.navIcon}>
+                            <Icon name="bell" size={16} />
+                            {unreadCount > 0 && (
+                                <span className={styles.badge}>
+                                    {unreadCount > 99 ? '99+' : unreadCount}
+                                </span>
+                            )}
+                        </span>
                         <span>Уведомления</span>
-                    </span>
+                    </NavLink>
                     <NavLink to={RoutePath.profile} end className={navClass}>
                         <span className={styles.navIcon}><Icon name="user" size={16} /></span>
                         <span>Мой профиль</span>

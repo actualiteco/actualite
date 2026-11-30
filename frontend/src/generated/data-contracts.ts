@@ -144,6 +144,36 @@ export interface InternalFeaturesAuthTransportHttpTokensDTOResponse {
   token_type?: string;
 }
 
+export interface InternalFeaturesNotificationTransportHttpMarkAllReadResponse {
+  message?: string;
+}
+
+export interface InternalFeaturesNotificationTransportHttpNotificationDTOResponse {
+  actor_id?: string;
+  avatar_url?: string;
+  comment_id?: string;
+  created_at?: string;
+  display_name?: string;
+  id?: string;
+  is_read?: boolean;
+  post_id?: string;
+  type?: string;
+  username?: string;
+}
+
+export interface InternalFeaturesNotificationTransportHttpNotificationsWithPaginationDTOResponse {
+  notifications?: InternalFeaturesNotificationTransportHttpNotificationDTOResponse[];
+  pagination?: InternalFeaturesNotificationTransportHttpPaginationDTO;
+  unread_count?: number;
+}
+
+export interface InternalFeaturesNotificationTransportHttpPaginationDTO {
+  page?: number;
+  page_size?: number;
+  total?: number;
+  total_pages?: number;
+}
+
 export interface InternalFeaturesPostTransportHttpCreatePostDTO {
   /**
    * @minLength 1
