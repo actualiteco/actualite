@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import SigninForm from '@components/auth/SigninForm';
 import Button from '@components/shared/Button/Button';
+import Icon from '@components/shared/Icon/Icon';
 import { useEmailConfirmationCooldown } from '@hooks/useEmailConfirmationCooldown';
 import { ApiErrorCode } from '@models/apiErrorCodes';
 import { useAuthStore } from '@stores/useAuthStore';
@@ -155,7 +156,10 @@ const ConfirmEmailPage = () => {
     const renderContent = () => {
         if (!token) {
             return (
-                <div className={styles.card} role="alert">
+                <div className={styles.content} role="alert">
+                    <div className={styles.mark} aria-hidden="true">
+                        <Icon name="close" size={96} />
+                    </div>
                     <h1 className={styles.title}>Ссылка недействительна</h1>
                     <p className={styles.text}>
                         В ссылке нет токена подтверждения. Откройте ссылку из письма или
@@ -180,10 +184,14 @@ const ConfirmEmailPage = () => {
                     : 'Теперь вы можете публиковать посты и менять профиль.';
 
             return (
-                <div className={styles.card} role="status" aria-live="polite">
+                <div className={styles.content} role="status" aria-live="polite">
+                    <div className={styles.mark} aria-hidden="true">
+                        <Icon name="check" size={96} />
+                    </div>
                     <h1 className={styles.title}>{title}</h1>
                     <p className={styles.text}>
-                        {email ? `${email}. ` : ''}
+                        {email && <span className={styles.email}>{email}</span>}
+                        {email ? '. ' : ''}
                         {text}
                     </p>
                     <div className={styles.actions}>
@@ -206,7 +214,8 @@ const ConfirmEmailPage = () => {
 
         if (!isAuth) {
             return (
-                <div className={styles.card}>
+                <div className={styles.content}>
+                    <h1 className={styles.title}>Подтвердите почту</h1>
                     <p className={styles.text}>
                         Войдите в аккаунт, чтобы подтвердить почту по ссылке из письма.
                     </p>
@@ -219,7 +228,10 @@ const ConfirmEmailPage = () => {
 
         if (status === 'invalid') {
             return (
-                <div className={styles.card} role="alert">
+                <div className={styles.content} role="alert">
+                    <div className={styles.mark} aria-hidden="true">
+                        <Icon name="close" size={96} />
+                    </div>
                     <h1 className={styles.title}>Ссылка недействительна</h1>
                     <p className={styles.text}>
                         Возможно, ссылка устарела или уже была использована. Запросите новое
@@ -246,7 +258,10 @@ const ConfirmEmailPage = () => {
 
         if (status === 'error') {
             return (
-                <div className={styles.card} role="alert">
+                <div className={styles.content} role="alert">
+                    <div className={styles.mark} aria-hidden="true">
+                        <Icon name="close" size={96} />
+                    </div>
                     <h1 className={styles.title}>Не удалось подтвердить почту</h1>
                     <p className={styles.text}>
                         Проверьте соединение с сервером и попробуйте ещё раз.
@@ -262,7 +277,7 @@ const ConfirmEmailPage = () => {
         }
 
         return (
-            <div className={styles.card} role="status" aria-live="polite">
+            <div className={styles.content} role="status" aria-live="polite">
                 <h1 className={styles.title}>Подтверждаем почту…</h1>
                 <p className={styles.text}>Это займёт несколько секунд.</p>
             </div>
