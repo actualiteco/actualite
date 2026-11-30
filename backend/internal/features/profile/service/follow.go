@@ -30,9 +30,15 @@ func (s *ProfileService) Unfollow(ctx context.Context, followerID, followingID u
 		return fmt.Errorf("user can't unfollow themselves: %w", domain.ErrInvalidRequest)
 	}
 
-	if err := s.repo.Unfollow(ctx, followerID, followingID); err != nil {
-		return fmt.Errorf("unfollow user: %w", err)
-	}
+	return s.txManager.DoWrite(ctx, func(ctx context.Context) error {
+		if err := s.repo.Unfollow(ctx, followerID, followingID); err != nil {
+			return fmt.Errorf("unfollow user: %w", err)
+		}
 
-	return nil
+		if err := s.notifRepo.DeleteFollow(ctx, followerID, followingID); err != nil {
+			return fmt.Errorf("delete follow notification: %w", err)
+		}
+
+		return nil
+	})
 }
