@@ -21,6 +21,8 @@ import (
 	auth_service "actualiteco/actualite/internal/features/auth/service"
 	auth_transport "actualiteco/actualite/internal/features/auth/transport/http"
 	notification_repository "actualiteco/actualite/internal/features/notification/repository/postgres"
+	notification_service "actualiteco/actualite/internal/features/notification/service"
+	notification_transport "actualiteco/actualite/internal/features/notification/transport/http"
 	post_repository "actualiteco/actualite/internal/features/post/repository/postgres"
 	post_service "actualiteco/actualite/internal/features/post/service"
 	post_transport "actualiteco/actualite/internal/features/post/transport/http"
@@ -106,7 +108,11 @@ func main() {
 	searchService := search_service.New(searchRepository, txManager)
 	searchHandler := search_transport.NewSearchHTTPHandler(searchService)
 
-	serv.RegisterRoutes(authHandler, profileHandler, postHandler, searchHandler)
+	log.Debug("initializing notification service")
+	notificationService := notification_service.New(notificationRepo, txManager)
+	notificationHandler := notification_transport.NewNotificationHTTPHandler(notificationService)
+
+	serv.RegisterRoutes(authHandler, profileHandler, postHandler, searchHandler, notificationHandler)
 
 	if err = serv.Run(ctx); err != nil {
 		log.Error("server error occured", zap.Error(err))

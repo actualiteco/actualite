@@ -204,6 +204,56 @@ definitions:
         example: Bearer
         type: string
     type: object
+  internal_features_notification_transport_http.MarkAllReadResponse:
+    properties:
+      message:
+        type: string
+    type: object
+  internal_features_notification_transport_http.NotificationDTOResponse:
+    properties:
+      actor_id:
+        type: string
+      avatar_url:
+        type: string
+      comment_id:
+        type: string
+      created_at:
+        type: string
+      display_name:
+        type: string
+      id:
+        type: string
+      is_read:
+        type: boolean
+      post_id:
+        type: string
+      type:
+        type: string
+      username:
+        type: string
+    type: object
+  internal_features_notification_transport_http.NotificationsWithPaginationDTOResponse:
+    properties:
+      notifications:
+        items:
+          $ref: '#/definitions/internal_features_notification_transport_http.NotificationDTOResponse'
+        type: array
+      pagination:
+        $ref: '#/definitions/internal_features_notification_transport_http.paginationDTO'
+      unread_count:
+        type: integer
+    type: object
+  internal_features_notification_transport_http.paginationDTO:
+    properties:
+      page:
+        type: integer
+      page_size:
+        type: integer
+      total:
+        type: integer
+      total_pages:
+        type: integer
+    type: object
   internal_features_post_transport_http.CreatePostDTO:
     properties:
       content:
@@ -704,6 +754,113 @@ paths:
       summary: Регистрация пользователя
       tags:
       - Auth
+  /notifications:
+    get:
+      description: Возвращает все уведомления текущего пользователя с пагинацией
+      parameters:
+      - default: 1
+        description: Номер страницы
+        in: query
+        minimum: 1
+        name: page
+        type: integer
+      - default: 20
+        description: Размер страницы
+        in: query
+        maximum: 30
+        minimum: 1
+        name: page_size
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Уведомления возвращены
+          schema:
+            $ref: '#/definitions/internal_features_notification_transport_http.NotificationsWithPaginationDTOResponse'
+        "400":
+          description: Неверный запрос
+          schema:
+            $ref: '#/definitions/actualiteco_actualite_internal_core_domain.CustomError'
+        "401":
+          description: Пользователь не авторизован
+          schema:
+            $ref: '#/definitions/actualiteco_actualite_internal_core_domain.CustomError'
+        "500":
+          description: Внутренняя ошибка сервера
+          schema:
+            $ref: '#/definitions/actualiteco_actualite_internal_core_domain.InternalError'
+      security:
+      - BearerAuth: []
+      summary: Получить все уведомления
+      tags:
+      - Notifications
+  /notifications/read:
+    post:
+      description: Отмечает все непрочитанные уведомления текущего пользователя как
+        прочитанные
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Уведомления отмечены прочитанными
+          schema:
+            $ref: '#/definitions/internal_features_notification_transport_http.MarkAllReadResponse'
+        "401":
+          description: Пользователь не авторизован
+          schema:
+            $ref: '#/definitions/actualiteco_actualite_internal_core_domain.CustomError'
+        "500":
+          description: Внутренняя ошибка сервера
+          schema:
+            $ref: '#/definitions/actualiteco_actualite_internal_core_domain.InternalError'
+      security:
+      - BearerAuth: []
+      summary: Отметить все уведомления прочитанными
+      tags:
+      - Notifications
+  /notifications/unread:
+    get:
+      description: Возвращает список непрочитанных уведомлений текущего пользователя
+        и общее количество непрочитанных
+      parameters:
+      - default: 1
+        description: Номер страницы
+        in: query
+        minimum: 1
+        name: page
+        type: integer
+      - default: 20
+        description: Размер страницы
+        in: query
+        maximum: 30
+        minimum: 1
+        name: page_size
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Уведомления возвращены
+          schema:
+            $ref: '#/definitions/internal_features_notification_transport_http.NotificationsWithPaginationDTOResponse'
+        "400":
+          description: Неверный запрос
+          schema:
+            $ref: '#/definitions/actualiteco_actualite_internal_core_domain.CustomError'
+        "401":
+          description: Пользователь не авторизован
+          schema:
+            $ref: '#/definitions/actualiteco_actualite_internal_core_domain.CustomError'
+        "500":
+          description: Внутренняя ошибка сервера
+          schema:
+            $ref: '#/definitions/actualiteco_actualite_internal_core_domain.InternalError'
+      security:
+      - BearerAuth: []
+      summary: Получить непрочитанные уведомления
+      tags:
+      - Notifications
   /posts:
     get:
       consumes:

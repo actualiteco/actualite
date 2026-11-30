@@ -53,3 +53,8 @@ func NewCommentNotification(recipientID, actorID, postID, commentID uuid.UUID) N
 		CommentID:   &commentID,
 	}
 }
+
+type NotificationWithActor struct {
+	Notification
+	Actor UserSummary
+}
