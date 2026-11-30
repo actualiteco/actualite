@@ -1,0 +1,17 @@
+version: '3'
+
+tasks:
+  up:
+    desc: "Запустить кэш"
+    cmds:
+      - docker compose up -d cache-redis
+
+  down:
+    desc: "Остановить кэш"
+    cmds:
+      - docker compose down cache-redis
+
+  clear:
+    desc: "Остановить кэш и удалить тома"
+    cmds:
+      - docker compose down -v cache-redis

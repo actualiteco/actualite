@@ -17,6 +17,7 @@ var (
 	ErrAlreadyVerified           = NewCustomError("ALREADY_VERIFIED", "user email is already verified")
 	ErrEmailVerificationRequired = NewCustomError("EMAIL_VERIFICATION_REQUIRED", "email verification required to make this action")
 	ErrValidation                = NewCustomError("VALIDATION_FAILED", "failed to validate")
+	ErrTooManyRequests           = NewCustomError("TOO_MANY_REQUESTS", "too many requests")
 )
 
 type CustomError struct {
