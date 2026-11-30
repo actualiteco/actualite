@@ -16,7 +16,7 @@ func New(pool postgres_pool.Pool) *SearchRepository {
 	return &SearchRepository{pool: pool}
 }
 
-type model struct {
+type postModel struct {
 	ID               uuid.UUID  `db:"id"`
 	UserID           uuid.UUID  `db:"user_id"`
 	Username         string     `db:"username"`
@@ -34,7 +34,37 @@ type model struct {
 	ParentContent    *string    `db:"parent_content"`
 }
 
-func toPostDomain(m model) (domain.Post, error) {
+type userModel struct {
+	ID             uuid.UUID `db:"id"`
+	Username       string    `db:"username"`
+	DisplayName    *string   `db:"display_name"`
+	AvatarURL      *string   `db:"avatar_url"`
+	IsFollowing    bool      `db:"is_following"`
+	FollowersCount uint64    `db:"followers_count"`
+	FollowingCount uint64    `db:"following_count"`
+}
+
+func toUserSummary(m userModel) domain.UserSummary {
+	return domain.UserSummary{
+		ID:             m.ID,
+		Username:       m.Username,
+		DisplayName:    m.DisplayName,
+		AvatarURL:      m.AvatarURL,
+		IsFollowing:    m.IsFollowing,
+		FollowersCount: m.FollowersCount,
+		FollowingCount: m.FollowingCount,
+	}
+}
+
+func toUserSummaries(models []userModel) []domain.UserSummary {
+	users := make([]domain.UserSummary, 0, len(models))
+	for _, model := range models {
+		users = append(users, toUserSummary(model))
+	}
+	return users
+}
+
+func toPostDomain(m postModel) (domain.Post, error) {
 	tags, err := domain.StringsToTags(m.Tags)
 	if err != nil {
 		return domain.Post{}, fmt.Errorf("parse tags: %w", err)
@@ -54,7 +84,7 @@ func toPostDomain(m model) (domain.Post, error) {
 	}, nil
 }
 
-func toPostWithAuthorDomain(m model) (domain.PostWithAuthor, error) {
+func toPostWithAuthorDomain(m postModel) (domain.PostWithAuthor, error) {
 	post, err := toPostDomain(m)
 	if err != nil {
 		return domain.PostWithAuthor{}, fmt.Errorf("post to domain: %w", err)
@@ -71,7 +101,7 @@ func toPostWithAuthorDomain(m model) (domain.PostWithAuthor, error) {
 	return domain.NewPostWithAuthor(post, author), nil
 }
 
-func toPostWithAuthorDomains(models []model) ([]domain.PostWithAuthor, error) {
+func toPostWithAuthorDomains(models []postModel) ([]domain.PostWithAuthor, error) {
 	posts := make([]domain.PostWithAuthor, len(models))
 	for i, model := range models {
 		post, err := toPostWithAuthorDomain(model)

@@ -2,6 +2,7 @@ package post_repository
 
 import (
 	"actualiteco/actualite/internal/core/domain"
+	postgres_pool "actualiteco/actualite/internal/core/repository/postgres"
 	"context"
 	"errors"
 	"fmt"
@@ -33,7 +34,8 @@ func (r *PostsRepository) GetPostByID(ctx context.Context, userID, postID uuid.U
 		WHERE p.id = $2;
 	`
 
-	row := r.ConnPool.QueryRow(ctxTimeout, query, userID, postID)
+	row := postgres_pool.ExecutorFromContext(ctxTimeout, r.ConnPool).
+		QueryRow(ctxTimeout, query, userID, postID)
 
 	var model PostModel
 	err := row.Scan(&model.ID, &model.UserID, &model.Username, &model.DisplayName, &model.AvatarURL,
