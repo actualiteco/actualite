@@ -42,7 +42,14 @@ export const useNotificationStore = create<NotificationState>((set) => ({
     },
 
     markAllRead: async () => {
+        const generation = unreadGeneration;
+
         await NotificationService.markAllRead();
+
+        // За время запроса мог случиться logout/login — тогда счётчик уже чужой.
+        if (generation !== unreadGeneration) {
+            return;
+        }
 
         // Ответы опроса, начатые до отметки, уже содержат старый счётчик.
         unreadGeneration += 1;

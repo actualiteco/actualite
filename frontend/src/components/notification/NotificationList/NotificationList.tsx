@@ -99,10 +99,14 @@ const NotificationList: FC<NotificationListProps> = ({
                 </EmptyState>
             )}
 
-            {isLoading && !isInitialLoading && <div className={styles.status}>Загрузка…</div>}
+            {isLoading && !isInitialLoading && (
+                <div className={styles.status} role="status" aria-live="polite">
+                    Загрузка…
+                </div>
+            )}
 
             {error && (
-                <div className={styles.more}>
+                <div className={styles.more} role="alert">
                     <div>
                         <p className={`${styles.status} ${styles.error}`}>{error}</p>
                         <Button variant="outlined" onClick={onLoadMore}>
