@@ -124,6 +124,10 @@ func (h *HTTPResponseHandler) MapError(err error) {
 		statusCode = http.StatusForbidden
 		logFunc = h.log.Warn
 		customErr = domain.ErrEmailVerificationRequired
+	case errors.Is(err, domain.ErrTooManyRequests):
+		statusCode = http.StatusTooManyRequests
+		logFunc = h.log.Warn
+		customErr = domain.ErrTooManyRequests
 	default:
 		statusCode = http.StatusInternalServerError
 		logFunc = h.log.Error

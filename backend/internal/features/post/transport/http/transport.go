@@ -3,9 +3,11 @@ package post_transport
 import (
 	"actualiteco/actualite/internal/core/domain"
 	"actualiteco/actualite/internal/core/middleware"
+	ratelimit "actualiteco/actualite/internal/core/ratelimiter"
 	"actualiteco/actualite/internal/core/transport/server"
 	"context"
 	"net/http"
+	"time"
 	"uuid"
 )
 
@@ -13,6 +15,13 @@ const (
 	postIDPathValueKey = "postID"
 	userIDPathValueKey = "userID"
 )
+
+var postCreateRule = ratelimit.Rule{
+	Action:   "post.create",
+	Limit:    50,
+	Window:   time.Hour,
+	BlockFor: time.Hour,
+}
 
 type PostsHTTPHandler struct {
 	postsService postsService
@@ -51,11 +60,14 @@ func (h *PostsHTTPHandler) Routes() []server.Route {
 			AuthRequired: true,
 		},
 		{
-			Method:               http.MethodPost,
-			URL:                  "/posts/create",
-			Handler:              h.Create,
-			AuthRequired:         true,
-			AdditionalMiddleware: []middleware.Middleware{middleware.EmailVerificationMiddleware()},
+			Method:       http.MethodPost,
+			URL:          "/posts/create",
+			Handler:      h.Create,
+			AuthRequired: true,
+			AdditionalMiddleware: []middleware.Middleware{
+				middleware.EmailVerificationMiddleware(),
+			},
+			RateLimit: &postCreateRule,
 		},
 		{
 			Method:       http.MethodGet,

@@ -18,18 +18,20 @@ type HTTPServer struct {
 	cfg            Config
 	log            *logger.Logger
 	authMiddleware middleware.Middleware
+	limiter        middleware.Limiter
 }
 
 type RouteProvider interface {
 	Routes() []Route
 }
 
-func NewHTTPServer(config Config, logger *logger.Logger, authMiddleware middleware.Middleware) *HTTPServer {
+func NewHTTPServer(config Config, logger *logger.Logger, authMiddleware middleware.Middleware, limiter middleware.Limiter) *HTTPServer {
 	return &HTTPServer{
 		mux:            http.NewServeMux(),
 		cfg:            config,
 		log:            logger,
 		authMiddleware: authMiddleware,
+		limiter:        limiter,
 	}
 }
 
@@ -44,6 +46,10 @@ func (s *HTTPServer) registerRoutes(routes ...Route) {
 
 		middlewares = append(middlewares, route.AdditionalMiddleware...)
 
+		if route.RateLimit != nil {
+			middlewares = append(middlewares, s.rateLimitMiddleware(route))
+		}
+
 		handlerWithMiddleware := middleware.ChainMiddleware(
 			route.Handler,
 			middlewares...,
@@ -51,6 +57,14 @@ func (s *HTTPServer) registerRoutes(routes ...Route) {
 
 		s.mux.Handle(pattern, handlerWithMiddleware)
 	}
+}
+
+func (s *HTTPServer) rateLimitMiddleware(route Route) middleware.Middleware {
+	if s.limiter == nil {
+		panic(fmt.Sprintf("route %s %s: rate limit set, but limiter is not configured", route.Method, route.URL))
+	}
+
+	return middleware.RateLimitMiddleware(s.limiter, *route.RateLimit)
 }
 
 func (s *HTTPServer) RegisterRoutes(handlers ...RouteProvider) {

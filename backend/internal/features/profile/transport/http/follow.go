@@ -22,6 +22,7 @@ import (
 // @Failure 400 {object} domain.CustomError "Неверный запрос (в т.ч. подписка на себя или повторная подписка)"
 // @Failure 401 {object} domain.CustomError "Пользователь неавторизован"
 // @Failure 404 {object} domain.CustomError "Пользователь не найден"
+// @Failure 429 {object} domain.CustomError "Превышен лимит подписок"
 // @Failure 500 {object}  domain.InternalError "Внутренняя ошибка сервера"
 // @Router /profile/{userID}/follow [post]
 // @Security BearerAuth

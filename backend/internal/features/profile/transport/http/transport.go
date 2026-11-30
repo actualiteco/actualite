@@ -3,11 +3,20 @@ package profile_transport
 import (
 	"actualiteco/actualite/internal/core/domain"
 	"actualiteco/actualite/internal/core/middleware"
+	ratelimit "actualiteco/actualite/internal/core/ratelimiter"
 	"actualiteco/actualite/internal/core/transport/server"
 	"context"
 	"net/http"
+	"time"
 	"uuid"
 )
+
+var followRule = ratelimit.Rule{
+	Action:   "profile.follow",
+	Limit:    50,
+	Window:   time.Hour,
+	BlockFor: time.Hour,
+}
 
 type ProfileHTTPHandler struct {
 	profileService profileService
@@ -62,6 +71,7 @@ func (h *ProfileHTTPHandler) Routes() []server.Route {
 			URL:          "/profile/{userID}/follow",
 			Handler:      h.Follow,
 			AuthRequired: true,
+			RateLimit:    &followRule,
 		},
 		{
 			Method:       http.MethodPost,

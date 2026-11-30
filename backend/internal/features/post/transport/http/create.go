@@ -24,6 +24,7 @@ import (
 // @Failure 401 {object} domain.CustomError "Неверные учетные данные"
 // @Failure 403 {object} domain.CustomError "Для действия требуется подтверждение почты"
 // @Failure 404 {object} domain.CustomError "Не удалось найти пост с данным parent_id"
+// @Failure 429 {object} domain.CustomError "Превышен лимит создания постов/комментариев"
 // @Failure 500 {object} domain.InternalError "Внутренняя ошибка сервера"
 // @Router /posts/create [post]
 // @Security BearerAuth
