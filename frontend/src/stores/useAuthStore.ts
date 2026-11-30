@@ -2,15 +2,25 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { AuthService } from '@services/AuthService';
 import { ProfileService } from '@services/ProfileService';
-import { resetSessionExpiredFlag, setUnauthorizedHandler } from '@api/api';
+import { refreshSession, resetSessionExpiredFlag, setUnauthorizedHandler } from '@api/api';
 import { useNotificationStore } from '@stores/useNotificationStore';
+import { ApiErrorCode } from '@models/apiErrorCodes';
 import type { Profile } from '@models/Profile';
-import { clearTokens, getAccessToken, hasSession, setTokens } from '@utils/token.utils';
+import { parseApiError } from '@utils/error.utils';
+import {
+    bumpSessionGeneration,
+    clearTokens,
+    getAccessToken,
+    getSessionGeneration,
+    hasSession,
+    setTokens,
+} from '@utils/token.utils';
 
 interface AuthState {
     isAuth: boolean;
     userId: string | null;
     email: string | null;
+    emailVerified: boolean;
     username: string | null;
     displayName: string | null;
     avatarUrl: string | null;
@@ -22,17 +32,36 @@ interface AuthState {
     clearSession: () => void;
     setProfile: (profile: Profile) => void;
     loadProfile: () => Promise<void>;
+    requestEmailConfirmation: () => Promise<EmailConfirmationRequestResult>;
+    confirmEmail: (token: string) => Promise<EmailConfirmationResult>;
+    setEmailVerified: (value: boolean) => void;
 }
+
+type EmailConfirmationRequestResult = 'sent' | 'already-verified';
+type EmailConfirmationResult = 'confirmed' | 'already-verified' | 'session-expired';
+
+let emailConfirmationRequest: {
+    generation: number;
+    promise: Promise<EmailConfirmationRequestResult>;
+} | null = null;
 
 type AuthData = Pick<
     AuthState,
-    'isAuth' | 'userId' | 'email' | 'username' | 'displayName' | 'avatarUrl' | 'isLoading'
+    | 'isAuth'
+    | 'userId'
+    | 'email'
+    | 'emailVerified'
+    | 'username'
+    | 'displayName'
+    | 'avatarUrl'
+    | 'isLoading'
 >;
 
 const initialState: AuthData = {
     isAuth: false,
     userId: null,
     email: null,
+    emailVerified: false,
     username: null,
     displayName: null,
     avatarUrl: null,
@@ -44,6 +73,7 @@ const profileToState = (profile: Profile) => ({
     username: profile.username || null,
     displayName: profile.displayName || null,
     avatarUrl: profile.avatarUrl || null,
+    emailVerified: profile.emailVerified,
 });
 
 export const useAuthStore = create<AuthState>()(
@@ -59,6 +89,7 @@ export const useAuthStore = create<AuthState>()(
                         throw new Error('Сервер не вернул токены');
                     }
                     setTokens(tokens.access_token, tokens.refresh_token);
+                    bumpSessionGeneration();
                     resetSessionExpiredFlag();
 
                     let profile: Profile;
@@ -68,7 +99,12 @@ export const useAuthStore = create<AuthState>()(
                         clearTokens();
                         throw error;
                     }
-                    set({ isAuth: true, isLoading: false, email, ...profileToState(profile) });
+                    set({
+                        isAuth: true,
+                        isLoading: false,
+                        email: profile.email || email,
+                        ...profileToState(profile),
+                    });
                 } catch (e) {
                     set({ isLoading: false });
                     throw e;
@@ -108,12 +144,116 @@ export const useAuthStore = create<AuthState>()(
                 const profile = await ProfileService.getMe();
                 get().setProfile(profile);
             },
+
+            async requestEmailConfirmation() {
+                const sessionGeneration = getSessionGeneration();
+                if (emailConfirmationRequest?.generation === sessionGeneration) {
+                    return emailConfirmationRequest.promise;
+                }
+
+                const sessionUserId = get().userId;
+                const isSameSession = () =>
+                    get().userId === sessionUserId &&
+                    getSessionGeneration() === sessionGeneration;
+
+                const request = (async (): Promise<EmailConfirmationRequestResult> => {
+                    try {
+                        await AuthService.requestEmailConfirmation();
+                        return 'sent';
+                    } catch (error) {
+                        if (parseApiError(error).code !== ApiErrorCode.AlreadyVerified) {
+                            throw error;
+                        }
+                    }
+
+                    // Почта уже подтверждена, но в токене мог остаться старый claim.
+                    // Сначала обновляем токен и только потом меняем локальный статус.
+                    if (!isSameSession()) {
+                        throw new Error('Сессия изменилась');
+                    }
+
+                    try {
+                        await refreshSession();
+                    } catch (error) {
+                        if (!isSameSession()) {
+                            throw new Error('Сессия изменилась');
+                        }
+                        if (parseApiError(error).status === 401) {
+                            get().clearSession();
+                        }
+                        throw error;
+                    }
+
+                    if (!isSameSession()) {
+                        throw new Error('Сессия изменилась');
+                    }
+
+                    set({ emailVerified: true });
+                    return 'already-verified';
+                })();
+
+                emailConfirmationRequest = { generation: sessionGeneration, promise: request };
+
+                try {
+                    return await request;
+                } finally {
+                    if (emailConfirmationRequest?.promise === request) {
+                        emailConfirmationRequest = null;
+                    }
+                }
+            },
+
+            async confirmEmail(token: string) {
+                const sessionUserId = get().userId;
+                const sessionGeneration = getSessionGeneration();
+                const isSameSession = () =>
+                    get().userId === sessionUserId &&
+                    getSessionGeneration() === sessionGeneration;
+                let result: 'confirmed' | 'already-verified' = 'confirmed';
+
+                try {
+                    await AuthService.confirmEmail(token);
+                } catch (error) {
+                    if (parseApiError(error).code !== ApiErrorCode.AlreadyVerified) {
+                        throw error;
+                    }
+                    result = 'already-verified';
+                }
+
+                if (!isSameSession()) {
+                    throw new Error('Сессия изменилась');
+                }
+
+                try {
+                    await refreshSession();
+                } catch {
+                    // Подтверждение прошло, но актуальный claim получить не удалось.
+                    // Не оставляем сессию с устаревшим is_email_verified.
+                    if (!isSameSession()) {
+                        throw new Error('Сессия изменилась');
+                    }
+                    get().clearSession();
+                    return 'session-expired';
+                }
+
+                if (!isSameSession()) {
+                    throw new Error('Сессия изменилась');
+                }
+
+                set({ emailVerified: true });
+                return result;
+            },
+
+            setEmailVerified(value: boolean) {
+                set({ emailVerified: value });
+            },
         }),
         {
             name: 'auth-storage',
             partialize: (state) => ({
                 userId: state.userId,
                 email: state.email,
+                emailVerified: state.emailVerified,
                 username: state.username,
                 displayName: state.displayName,
                 avatarUrl: state.avatarUrl,

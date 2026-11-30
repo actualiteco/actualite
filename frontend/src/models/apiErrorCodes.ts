@@ -12,6 +12,10 @@ export const ApiErrorCode = {
     // todo: после мержа добавить нижние плдчеркивания
     RequestTooLarge: 'REQUEST IS TOO LARGE',
     UnsupportedImageType: 'UNSUPPORTED IMAGE TYPE',
+    AlreadyVerified: 'ALREADY_VERIFIED',
+    EmailVerificationRequired: 'EMAIL_VERIFICATION_REQUIRED',
+    // Бэкенд использует этот код и для подтверждения почты.
+    PasswordResetTokenInvalidOrExpired: 'PASSWORD_RESET_TOKEN_INVALID_OR_EXPIRED',
 } as const;
 
 export type ApiErrorCode = (typeof ApiErrorCode)[keyof typeof ApiErrorCode];

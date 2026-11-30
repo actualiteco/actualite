@@ -1,5 +1,6 @@
 /** Короткие имена типов API. Меняются только здесь, если генератор переименует схемы. */
 import type {
+    InternalFeaturesAuthTransportHttpConfirmEmailDTORequest,
     InternalFeaturesAuthTransportHttpLoginDTO,
     InternalFeaturesAuthTransportHttpRegisterDTO,
     InternalFeaturesAuthTransportHttpRegisterDTOResponse,
@@ -17,6 +18,7 @@ import type {
 } from '@generated/data-contracts';
 
 export type LoginRequest = InternalFeaturesAuthTransportHttpLoginDTO;
+export type ConfirmEmailRequest = InternalFeaturesAuthTransportHttpConfirmEmailDTORequest;
 export type RegisterRequest = InternalFeaturesAuthTransportHttpRegisterDTO;
 export type RegisterResponse = InternalFeaturesAuthTransportHttpRegisterDTOResponse;
 export type TokensResponse = InternalFeaturesAuthTransportHttpTokensDTOResponse;

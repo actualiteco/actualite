@@ -5,6 +5,11 @@ import type {
 
 type ProfileDTO = InternalFeaturesProfileTransportHttpProfileResponse & {
     is_following?: boolean | null;
+    // GET /profile/me и PATCH /profile возвращают MyProfileResponse с email_verified,
+    // хотя в swagger они описаны как ProfileResponse. Расширяем тип локально.
+    email?: string;
+    email_verified?: boolean;
+    created_at?: string;
 };
 
 export interface Profile {
@@ -14,6 +19,7 @@ export interface Profile {
     avatarUrl: string;
     status: string;
     email: string;
+    emailVerified: boolean;
     followersCount: number;
     followingCount: number;
     createdAt: string;
@@ -32,10 +38,11 @@ export const toProfile = (dto: ProfileDTO): Profile => ({
     displayName: dto.display_name ?? '',
     avatarUrl: dto.avatar_url ?? '',
     status: dto.status ?? '',
-    email: '',
+    email: dto.email ?? '',
+    emailVerified: dto.email_verified ?? false,
     followersCount: dto.followers_count ?? 0,
     followingCount: dto.following_count ?? 0,
-    createdAt: '',
+    createdAt: dto.created_at ?? '',
     isFollowing: dto.is_following ?? null,
 });
 

@@ -1,5 +1,6 @@
 import $api from '@api/api';
 import type {
+    ConfirmEmailRequest,
     LoginRequest,
     RegisterRequest,
     RegisterResponse,
@@ -21,5 +22,14 @@ export class AuthService {
         await $api.post('/auth/logout', null, {
             headers: { Authorization: `Bearer ${accessToken}` },
         });
+    }
+
+    static async requestEmailConfirmation(): Promise<void> {
+        await $api.post('/auth/email-confirmation/request');
+    }
+
+    static async confirmEmail(token: string): Promise<void> {
+        const request: ConfirmEmailRequest = { token };
+        await $api.post('/auth/email-confirmation/confirm', request);
     }
 }
