@@ -9,12 +9,13 @@ import (
 
 type PostsService struct {
 	postsRepo PostsRepository
+	notifRepo notificationsRepo
 	txManager txManager
 	storage   fileStorage
 }
 
 type PostsRepository interface {
-	Like(ctx context.Context, userID, postID uuid.UUID) error
+	Like(ctx context.Context, userID, postID uuid.UUID) (uuid.UUID, error)
 	Unlike(ctx context.Context, userID, postID uuid.UUID) error
 	CreatePost(ctx context.Context, post domain.Post, tags []domain.Tag) (domain.Post, error)
 	GetPostByID(ctx context.Context, userID, postID uuid.UUID) (domain.PostWithAuthor, error)
@@ -28,6 +29,10 @@ type PostsRepository interface {
 	GetCountOfPostsForFeed(ctx context.Context, userID uuid.UUID) (uint64, bool, error)
 }
 
+type notificationsRepo interface {
+	Create(ctx context.Context, n domain.Notification) error
+}
+
 type txManager interface {
 	DoWrite(ctx context.Context, fn func(context.Context) error) error
 	Do(ctx context.Context, fn func(ctx context.Context) error) error
@@ -37,9 +42,10 @@ type fileStorage interface {
 	Upload(ctx context.Context, filename string, file io.Reader) (string, error)
 }
 
-func New(postsRepo PostsRepository, txManager txManager, storage fileStorage) *PostsService {
+func New(postsRepo PostsRepository, notifRepo notificationsRepo, txManager txManager, storage fileStorage) *PostsService {
 	return &PostsService{
 		postsRepo: postsRepo,
+		notifRepo: notifRepo,
 		txManager: txManager,
 		storage:   storage,
 	}

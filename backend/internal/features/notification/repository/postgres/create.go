@@ -28,7 +28,6 @@ func (r *NotificationsRepository) Create(ctx context.Context, n domain.Notificat
 		n.RecipientID.String(),
 		n.ActorID.String(),
 		string(n.Type),
-		n.PostID.String(),
 		uuidPtrToString(n.PostID),
 		uuidPtrToString(n.CommentID),
 	)

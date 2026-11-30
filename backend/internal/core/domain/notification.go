@@ -32,3 +32,24 @@ func NewFollowNotification(recipientID, actorID uuid.UUID) Notification {
 		Type:        NotificationTypeFollow,
 	}
 }
+
+func NewLikeNotification(recipientID, actorID, postID uuid.UUID) Notification {
+	return Notification{
+		ID:          uuid.New(),
+		RecipientID: recipientID,
+		ActorID:     actorID,
+		Type:        NotificationTypeLike,
+		PostID:      &postID,
+	}
+}
+
+func NewCommentNotification(recipientID, actorID, postID, commentID uuid.UUID) Notification {
+	return Notification{
+		ID:          uuid.New(),
+		RecipientID: recipientID,
+		ActorID:     actorID,
+		Type:        NotificationTypeComment,
+		PostID:      &postID,
+		CommentID:   &commentID,
+	}
+}

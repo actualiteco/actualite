@@ -1,6 +1,7 @@
 package post_service
 
 import (
+	"actualiteco/actualite/internal/core/domain"
 	"context"
 	"fmt"
 	"uuid"
@@ -8,8 +9,17 @@ import (
 
 func (s *PostsService) Like(ctx context.Context, userID, postID uuid.UUID) error {
 	return s.txManager.DoWrite(ctx, func(ctx context.Context) error {
-		if err := s.postsRepo.Like(ctx, userID, postID); err != nil {
+		authorID, err := s.postsRepo.Like(ctx, userID, postID)
+		if err != nil {
 			return fmt.Errorf("like post: %w", err)
+		}
+
+		if authorID == userID {
+			return nil
+		}
+
+		if err := s.notifRepo.Create(ctx, domain.NewLikeNotification(authorID, userID, postID)); err != nil {
+			return fmt.Errorf("create like notification: %w", err)
 		}
 		return nil
 	})
