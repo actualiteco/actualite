@@ -39,6 +39,21 @@
   margin-top: 8px;
   font-size: 12px;
   color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.verification {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+  font-size: 12px;
+}
+
+.verificationText {
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
 }
 
 .counters {

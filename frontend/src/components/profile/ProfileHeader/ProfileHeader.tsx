@@ -9,18 +9,24 @@ interface ProfileHeaderProps {
     profile: Profile;
     isOwn: boolean;
     email?: string | null;
+    emailVerified: boolean;
+    isResendingEmail: boolean;
     isFollowBusy: boolean;
     onEdit: () => void;
     onToggleFollow: () => void;
+    onResendEmail: () => void;
 }
 
 const ProfileHeader: FC<ProfileHeaderProps> = ({
     profile,
     isOwn,
     email,
+    emailVerified,
+    isResendingEmail,
     isFollowBusy,
     onEdit,
     onToggleFollow,
+    onResendEmail,
 }) => (
     <section className={styles.header}>
         <Avatar url={profile.avatarUrl} name={getDisplayName(profile)} size={96} />
@@ -30,6 +36,18 @@ const ProfileHeader: FC<ProfileHeaderProps> = ({
             {profile.username && <p className={styles.username}>@{profile.username}</p>}
             {profile.status && <p className={styles.status}>{profile.status}</p>}
             {isOwn && email && <p className={styles.email}>{email}</p>}
+            {isOwn && !emailVerified && (
+                <div className={styles.verification}>
+                    <span className={styles.verificationText}>Почта не подтверждена</span>
+                    <Button
+                        variant="text"
+                        isLoading={isResendingEmail}
+                        onClick={onResendEmail}
+                    >
+                        Подтвердить
+                    </Button>
+                </div>
+            )}
 
             <div className={styles.counters}>
                 <span className={styles.counter}>

@@ -16,6 +16,7 @@ interface SignupFormValues {
 
 const SignupForm = () => {
     const register = useAuthStore((state) => state.register);
+    const requestEmailConfirmation = useAuthStore((state) => state.requestEmailConfirmation);
     const isLoading = useAuthStore((state) => state.isLoading);
 
     const formik = useFormik<SignupFormValues>({
@@ -24,7 +25,6 @@ const SignupForm = () => {
         onSubmit: async (values: SignupFormValues) => {
             try {
                 await register(values.email.trim(), values.username, values.password);
-                toast.success('Добро пожаловать в actualite!');
             } catch (error) {
                 const { status, code } = parseApiError(error);
 
@@ -51,6 +51,21 @@ const SignupForm = () => {
                                   ),
                         );
                 }
+                return;
+            }
+
+            try {
+                const result = await requestEmailConfirmation();
+                toast.success(
+                    result === 'already-verified'
+                        ? 'Добро пожаловать в actualite!'
+                        : 'Аккаунт создан. Письмо для подтверждения отправлено на почту',
+                );
+            } catch {
+                toast.success('Добро пожаловать в actualite!');
+                toast.warning(
+                    'Не удалось отправить письмо для подтверждения — попробуйте позже',
+                );
             }
         },
     });

@@ -22,6 +22,8 @@ const ProfilePage = () => {
 
     const userId = useAuthStore((state) => state.userId);
     const email = useAuthStore((state) => state.email);
+    const emailVerified = useAuthStore((state) => state.emailVerified);
+    const requestEmailConfirmation = useAuthStore((state) => state.requestEmailConfirmation);
 
     const profile = useProfileStore((state) => state.profile);
     const status = useProfileStore((state) => state.status);
@@ -36,6 +38,7 @@ const ProfilePage = () => {
 
     const [reloadKey, setReloadKey] = useState(0);
     const [isEditing, setIsEditing] = useState(false);
+    const [isResendingEmail, setIsResendingEmail] = useState(false);
 
     useEffect(() => {
         void fetchProfile(isOwn ? undefined : id);
@@ -73,6 +76,30 @@ const ProfilePage = () => {
         setReloadKey((key) => key + 1);
     };
 
+    const handleResendEmail = async () => {
+        if (isResendingEmail) {
+            return;
+        }
+
+        setIsResendingEmail(true);
+        try {
+            const result = await requestEmailConfirmation();
+            if (result === 'already-verified') {
+                toast.info('Почта уже подтверждена');
+            } else {
+                toast.success(
+                    email ? `Письмо отправлено на ${email}` : 'Письмо отправлено на почту',
+                );
+            }
+        } catch (error) {
+            toast.error(
+                getApiErrorMessage(error, 'Не удалось отправить письмо. Попробуйте позже'),
+            );
+        } finally {
+            setIsResendingEmail(false);
+        }
+    };
+
     return (
         <AppLayout title="Профиль" showBack={Boolean(id) && !isOwn}>
             {(status === 'idle' || status === 'loading') && (
@@ -92,9 +119,12 @@ const ProfilePage = () => {
                         profile={profile}
                         isOwn={isOwn}
                         email={email}
+                        emailVerified={emailVerified}
+                        isResendingEmail={isResendingEmail}
                         isFollowBusy={isFollowPending}
                         onEdit={() => setIsEditing(true)}
                         onToggleFollow={handleToggleFollow}
+                        onResendEmail={handleResendEmail}
                     />
 
                     <PostList
