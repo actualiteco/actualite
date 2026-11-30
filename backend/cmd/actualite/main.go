@@ -13,6 +13,8 @@ import (
 	"actualiteco/actualite/internal/core/logger"
 	"actualiteco/actualite/internal/core/middleware"
 	postgres_pool "actualiteco/actualite/internal/core/repository/postgres"
+	redisrepo "actualiteco/actualite/internal/core/repository/redis"
+	redisclient "actualiteco/actualite/internal/core/repository/redis/client"
 	smtpmailhogclient "actualiteco/actualite/internal/core/smtp/mailhog"
 	"actualiteco/actualite/internal/core/storage"
 	tokenservice "actualiteco/actualite/internal/core/token/service"
@@ -71,9 +73,18 @@ func main() {
 	}
 	tokenService := tokenservice.New(tokenCfg)
 
+	log.Debug("initializing redis client")
+	redisClient, err := redisclient.New(ctx)
+	if err != nil {
+		log.Fatal("creating redis client", zap.Error(err))
+	}
+	defer redisClient.Close()
+
+	limiter := redisrepo.NewRateLimiter(redisClient, "actualite")
+
 	authMiddleware := middleware.AuthMiddleware(tokenService)
 	serverCfg := server.NewConfigMust()
-	serv := server.NewHTTPServer(serverCfg, log, authMiddleware)
+	serv := server.NewHTTPServer(serverCfg, log, authMiddleware, limiter)
 	serv.RegisterSwagger()
 
 	log.Debug("initializing smtp client")

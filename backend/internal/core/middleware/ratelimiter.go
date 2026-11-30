@@ -15,7 +15,7 @@ import (
 	"actualiteco/actualite/internal/core/transport/response"
 )
 
-type limiter interface {
+type Limiter interface {
 	Allow(ctx context.Context, subject string, rule ratelimit.Rule) (ratelimit.Result, error)
 }
 
@@ -27,7 +27,7 @@ func getSubject(r *http.Request) (string, error) {
 	return id.String(), nil
 }
 
-func RateLimitMiddleware(l limiter, rule ratelimit.Rule) Middleware {
+func RateLimitMiddleware(l Limiter, rule ratelimit.Rule) Middleware {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			ctx := r.Context()

@@ -12,7 +12,7 @@ type config struct {
 	Host         string        `envconfig:"HOST" required:"true"`
 	Port         string        `envconfig:"PORT" required:"true"`
 	Password     string        `envconfig:"PASSWORD" required:"true"`
-	DB           int           `envconfig:"DB" default:"default"`
+	DB           int           `envconfig:"DB" default:"0"`
 	ReadTimeout  time.Duration `envconfig:"READ_TIMEOUT" default:"100ms"`
 	WriteTimeout time.Duration `envconfig:"WRITE_TIMEOUT" default:"100ms"`
 	DialTimeout  time.Duration `envconfig:"DIAL_TIMEOUT" default:"100ms"`

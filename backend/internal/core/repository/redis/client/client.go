@@ -3,6 +3,7 @@ package redisclient
 import (
 	"context"
 	"fmt"
+	"time"
 
 	"github.com/redis/go-redis/v9"
 )
@@ -24,7 +25,11 @@ func New(ctx context.Context) (*Client, error) {
 		DB:           cfg.DB,
 		ReadTimeout:  cfg.ReadTimeout,
 		WriteTimeout: cfg.WriteTimeout,
+		DialTimeout:  cfg.DialTimeout,
 	})
+
+	ctx, cancel := context.WithTimeout(ctx, 2*time.Second)
+	defer cancel()
 
 	if err := rdb.Ping(ctx).Err(); err != nil {
 		_ = rdb.Close()

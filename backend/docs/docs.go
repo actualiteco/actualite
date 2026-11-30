@@ -552,6 +552,12 @@ const docTemplate = `{
                             "$ref": "#/definitions/actualiteco_actualite_internal_core_domain.CustomError"
                         }
                     },
+                    "429": {
+                        "description": "Превышен лимит создания постов/комментариев",
+                        "schema": {
+                            "$ref": "#/definitions/actualiteco_actualite_internal_core_domain.CustomError"
+                        }
+                    },
                     "500": {
                         "description": "Внутренняя ошибка сервера",
                         "schema": {
@@ -1385,6 +1391,12 @@ const docTemplate = `{
                             "$ref": "#/definitions/actualiteco_actualite_internal_core_domain.CustomError"
                         }
                     },
+                    "429": {
+                        "description": "Превышен лимит подписок",
+                        "schema": {
+                            "$ref": "#/definitions/actualiteco_actualite_internal_core_domain.CustomError"
+                        }
+                    },
                     "500": {
                         "description": "Внутренняя ошибка сервера",
                         "schema": {
@@ -1789,6 +1801,10 @@ const docTemplate = `{
                     "type": "integer",
                     "example": 10
                 },
+                "parent_content": {
+                    "type": "string",
+                    "example": "контент поста-родителя"
+                },
                 "parent_id": {
                     "type": "string",
                     "example": "123e4567-e89b-12d3-a456-426614174000"
@@ -2058,6 +2074,10 @@ const docTemplate = `{
                     "type": "integer",
                     "example": 10
                 },
+                "parent_content": {
+                    "type": "string",
+                    "example": "контент поста-родителя"
+                },
                 "parent_id": {
                     "type": "string",
                     "example": "123e4567-e89b-12d3-a456-426614174000"
@@ -2116,6 +2136,10 @@ const docTemplate = `{
                 "likes_count": {
                     "type": "integer",
                     "example": 10
+                },
+                "parent_content": {
+                    "type": "string",
+                    "example": "контент поста-родителя"
                 },
                 "parent_id": {
                     "type": "string",
