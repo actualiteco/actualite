@@ -1,6 +1,7 @@
-import React, { FC, useState } from 'react';
+import React, { FC } from 'react';
 import { toast } from 'react-toastify';
 import Button from '@components/shared/Button/Button';
+import { useEmailConfirmationCooldown } from '@hooks/useEmailConfirmationCooldown';
 import { useAuthStore } from '@stores/useAuthStore';
 import { getApiErrorMessage } from '@utils/error.utils';
 import styles from './EmailVerificationBanner.module.scss';
@@ -10,19 +11,23 @@ const EmailVerificationBanner: FC = () => {
     const email = useAuthStore((state) => state.email);
     const emailVerified = useAuthStore((state) => state.emailVerified);
     const requestEmailConfirmation = useAuthStore((state) => state.requestEmailConfirmation);
-
-    const [isSending, setIsSending] = useState(false);
+    const isRequesting = useAuthStore((state) => state.isRequestingEmailConfirmation);
+    const { secondsLeft, isCoolingDown } = useEmailConfirmationCooldown();
 
     if (!isAuth || emailVerified) {
         return null;
     }
 
+    const isDisabled = isRequesting || isCoolingDown;
+    const buttonLabel = isCoolingDown
+        ? `Повторить через ${secondsLeft} с`
+        : 'Отправить письмо';
+
     const handleSend = async () => {
-        if (isSending) {
+        if (isDisabled) {
             return;
         }
 
-        setIsSending(true);
         try {
             const result = await requestEmailConfirmation();
             if (result === 'already-verified') {
@@ -36,8 +41,6 @@ const EmailVerificationBanner: FC = () => {
             toast.error(
                 getApiErrorMessage(error, 'Не удалось отправить письмо. Попробуйте позже'),
             );
-        } finally {
-            setIsSending(false);
         }
     };
 
@@ -48,8 +51,13 @@ const EmailVerificationBanner: FC = () => {
                 публиковать посты и менять профиль
                 {email ? ` — письмо придёт на ${email}` : ''}.
             </p>
-            <Button variant="outlined" isLoading={isSending} onClick={handleSend}>
-                Отправить письмо
+            <Button
+                variant="outlined"
+                isLoading={isRequesting}
+                disabled={isDisabled}
+                onClick={handleSend}
+            >
+                {buttonLabel}
             </Button>
         </div>
     );

@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import SigninForm from '@components/auth/SigninForm';
 import Button from '@components/shared/Button/Button';
+import { useEmailConfirmationCooldown } from '@hooks/useEmailConfirmationCooldown';
 import { ApiErrorCode } from '@models/apiErrorCodes';
 import { useAuthStore } from '@stores/useAuthStore';
 import { RoutePath } from '@router/paths';
@@ -22,10 +23,13 @@ const ConfirmEmailPage = () => {
     const emailVerified = useAuthStore((state) => state.emailVerified);
     const confirmEmail = useAuthStore((state) => state.confirmEmail);
     const requestEmailConfirmation = useAuthStore((state) => state.requestEmailConfirmation);
+    const isRequestingEmailConfirmation = useAuthStore(
+        (state) => state.isRequestingEmailConfirmation,
+    );
     const logout = useAuthStore((state) => state.logout);
+    const { secondsLeft, isCoolingDown } = useEmailConfirmationCooldown();
 
     const [status, setStatus] = useState<ConfirmStatus>('idle');
-    const [isResending, setIsResending] = useState(false);
     const [attempt, setAttempt] = useState(0);
     const attemptedTokenRef = useRef<string | null>(null);
     const confirmRequestRef = useRef(0);
@@ -91,12 +95,16 @@ const ConfirmEmailPage = () => {
         void confirm();
     }, [token, isAuth, userId, emailVerified, attempt, confirmEmail]);
 
+    const isResendDisabled = isRequestingEmailConfirmation || isCoolingDown;
+    const resendLabel = isCoolingDown
+        ? `Повторить через ${secondsLeft} с`
+        : 'Отправить письмо ещё раз';
+
     const handleResend = async () => {
-        if (!isAuth || isResending) {
+        if (!isAuth || isResendDisabled) {
             return;
         }
 
-        setIsResending(true);
         try {
             const result = await requestEmailConfirmation();
             if (result === 'already-verified') {
@@ -112,8 +120,6 @@ const ConfirmEmailPage = () => {
             toast.error(
                 getApiErrorMessage(error, 'Не удалось отправить письмо. Попробуйте позже'),
             );
-        } finally {
-            setIsResending(false);
         }
     };
 
@@ -134,8 +140,13 @@ const ConfirmEmailPage = () => {
 
     const renderResendAction = () =>
         isAuth ? (
-            <Button variant="outlined" isLoading={isResending} onClick={handleResend}>
-                Отправить письмо ещё раз
+            <Button
+                variant="outlined"
+                isLoading={isRequestingEmailConfirmation}
+                disabled={isResendDisabled}
+                onClick={handleResend}
+            >
+                {resendLabel}
             </Button>
         ) : (
             <Button onClick={() => navigate(RoutePath.auth)}>Войти</Button>
@@ -215,8 +226,12 @@ const ConfirmEmailPage = () => {
                         письмо — оно придёт на адрес вашего аккаунта.
                     </p>
                     <div className={styles.actions}>
-                        <Button isLoading={isResending} onClick={handleResend}>
-                            Отправить письмо ещё раз
+                        <Button
+                            isLoading={isRequestingEmailConfirmation}
+                            disabled={isResendDisabled}
+                            onClick={handleResend}
+                        >
+                            {resendLabel}
                         </Button>
                         <Button variant="outlined" onClick={handleLogout}>
                             Выйти из аккаунта

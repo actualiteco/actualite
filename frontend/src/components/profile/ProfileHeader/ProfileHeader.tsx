@@ -11,6 +11,8 @@ interface ProfileHeaderProps {
     email?: string | null;
     emailVerified: boolean;
     isResendingEmail: boolean;
+    isResendDisabled: boolean;
+    resendEmailLabel: string;
     isFollowBusy: boolean;
     onEdit: () => void;
     onToggleFollow: () => void;
@@ -23,6 +25,8 @@ const ProfileHeader: FC<ProfileHeaderProps> = ({
     email,
     emailVerified,
     isResendingEmail,
+    isResendDisabled,
+    resendEmailLabel,
     isFollowBusy,
     onEdit,
     onToggleFollow,
@@ -42,9 +46,10 @@ const ProfileHeader: FC<ProfileHeaderProps> = ({
                     <Button
                         variant="text"
                         isLoading={isResendingEmail}
+                        disabled={isResendDisabled}
                         onClick={onResendEmail}
                     >
-                        Подтвердить
+                        {resendEmailLabel}
                     </Button>
                 </div>
             )}

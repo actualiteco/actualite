@@ -25,6 +25,8 @@ interface AuthState {
     displayName: string | null;
     avatarUrl: string | null;
     isLoading: boolean;
+    emailConfirmationCooldownUntil: number | null;
+    isRequestingEmailConfirmation: boolean;
 
     login: (email: string, password: string) => Promise<void>;
     register: (email: string, username: string, password: string) => Promise<void>;
@@ -39,6 +41,8 @@ interface AuthState {
 
 type EmailConfirmationRequestResult = 'sent' | 'already-verified';
 type EmailConfirmationResult = 'confirmed' | 'already-verified' | 'session-expired';
+
+const EMAIL_CONFIRMATION_COOLDOWN_MS = 30_000;
 
 let emailConfirmationRequest: {
     generation: number;
@@ -55,6 +59,8 @@ type AuthData = Pick<
     | 'displayName'
     | 'avatarUrl'
     | 'isLoading'
+    | 'emailConfirmationCooldownUntil'
+    | 'isRequestingEmailConfirmation'
 >;
 
 const initialState: AuthData = {
@@ -66,6 +72,8 @@ const initialState: AuthData = {
     displayName: null,
     avatarUrl: null,
     isLoading: false,
+    emailConfirmationCooldownUntil: null,
+    isRequestingEmailConfirmation: false,
 };
 
 const profileToState = (profile: Profile) => ({
@@ -156,9 +164,15 @@ export const useAuthStore = create<AuthState>()(
                     get().userId === sessionUserId &&
                     getSessionGeneration() === sessionGeneration;
 
+                set({ isRequestingEmailConfirmation: true });
+
                 const request = (async (): Promise<EmailConfirmationRequestResult> => {
                     try {
                         await AuthService.requestEmailConfirmation();
+                        set({
+                            emailConfirmationCooldownUntil:
+                                Date.now() + EMAIL_CONFIRMATION_COOLDOWN_MS,
+                        });
                         return 'sent';
                     } catch (error) {
                         if (parseApiError(error).code !== ApiErrorCode.AlreadyVerified) {
@@ -188,7 +202,10 @@ export const useAuthStore = create<AuthState>()(
                         throw new Error('Сессия изменилась');
                     }
 
-                    set({ emailVerified: true });
+                    set({
+                        emailVerified: true,
+                        emailConfirmationCooldownUntil: null,
+                    });
                     return 'already-verified';
                 })();
 
@@ -199,6 +216,7 @@ export const useAuthStore = create<AuthState>()(
                 } finally {
                     if (emailConfirmationRequest?.promise === request) {
                         emailConfirmationRequest = null;
+                        set({ isRequestingEmailConfirmation: false });
                     }
                 }
             },
@@ -254,6 +272,7 @@ export const useAuthStore = create<AuthState>()(
                 userId: state.userId,
                 email: state.email,
                 emailVerified: state.emailVerified,
+                emailConfirmationCooldownUntil: state.emailConfirmationCooldownUntil,
                 username: state.username,
                 displayName: state.displayName,
                 avatarUrl: state.avatarUrl,

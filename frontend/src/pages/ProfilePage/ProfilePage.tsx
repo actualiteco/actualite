@@ -9,6 +9,7 @@ import ProfileError from '@components/profile/ProfileError/ProfileError';
 import ProfileHeader from '@components/profile/ProfileHeader/ProfileHeader';
 import ProfileSkeleton from '@components/profile/ProfileSkeleton/ProfileSkeleton';
 
+import { useEmailConfirmationCooldown } from '@hooks/useEmailConfirmationCooldown';
 import { usePaginatedPosts } from '@hooks/usePaginatedPosts';
 import { PostService } from '@services/PostService';
 
@@ -24,6 +25,10 @@ const ProfilePage = () => {
     const email = useAuthStore((state) => state.email);
     const emailVerified = useAuthStore((state) => state.emailVerified);
     const requestEmailConfirmation = useAuthStore((state) => state.requestEmailConfirmation);
+    const isRequestingEmailConfirmation = useAuthStore(
+        (state) => state.isRequestingEmailConfirmation,
+    );
+    const { secondsLeft, isCoolingDown } = useEmailConfirmationCooldown();
 
     const profile = useProfileStore((state) => state.profile);
     const status = useProfileStore((state) => state.status);
@@ -38,7 +43,10 @@ const ProfilePage = () => {
 
     const [reloadKey, setReloadKey] = useState(0);
     const [isEditing, setIsEditing] = useState(false);
-    const [isResendingEmail, setIsResendingEmail] = useState(false);
+    const isResendDisabled = isRequestingEmailConfirmation || isCoolingDown;
+    const resendEmailLabel = isCoolingDown
+        ? `Повторить через ${secondsLeft} с`
+        : 'Подтвердить';
 
     useEffect(() => {
         void fetchProfile(isOwn ? undefined : id);
@@ -77,11 +85,10 @@ const ProfilePage = () => {
     };
 
     const handleResendEmail = async () => {
-        if (isResendingEmail) {
+        if (isResendDisabled) {
             return;
         }
 
-        setIsResendingEmail(true);
         try {
             const result = await requestEmailConfirmation();
             if (result === 'already-verified') {
@@ -95,8 +102,6 @@ const ProfilePage = () => {
             toast.error(
                 getApiErrorMessage(error, 'Не удалось отправить письмо. Попробуйте позже'),
             );
-        } finally {
-            setIsResendingEmail(false);
         }
     };
 
@@ -120,7 +125,9 @@ const ProfilePage = () => {
                         isOwn={isOwn}
                         email={email}
                         emailVerified={emailVerified}
-                        isResendingEmail={isResendingEmail}
+                        isResendingEmail={isRequestingEmailConfirmation}
+                        isResendDisabled={isResendDisabled}
+                        resendEmailLabel={resendEmailLabel}
                         isFollowBusy={isFollowPending}
                         onEdit={() => setIsEditing(true)}
                         onToggleFollow={handleToggleFollow}
