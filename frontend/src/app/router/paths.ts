@@ -7,6 +7,7 @@ export enum AppRoutes {
     SEARCH = 'search',
     NOTIFICATIONS = 'notifications',
     CONFIRM_EMAIL = 'confirm_email',
+    RESET_PASSWORD = 'reset_password',
 }
 
 export const RoutePath: Record<AppRoutes, string> = {
@@ -18,6 +19,7 @@ export const RoutePath: Record<AppRoutes, string> = {
     [AppRoutes.SEARCH]: '/search',
     [AppRoutes.NOTIFICATIONS]: '/notifications',
     [AppRoutes.CONFIRM_EMAIL]: '/confirm-email',
+    [AppRoutes.RESET_PASSWORD]: '/reset',
 };
 
 export const getPostPath = (postId: string): string => `/post/${postId}`;

@@ -12,7 +12,14 @@ import {
 
 export const API_URL: string = __API_URL__;
 
-const AUTH_ENDPOINTS = ['/auth/login', '/auth/register', '/auth/refresh', '/auth/logout'];
+const AUTH_ENDPOINTS = [
+    '/auth/login',
+    '/auth/register',
+    '/auth/refresh',
+    '/auth/logout',
+    '/auth/password-reset/request',
+    '/auth/password-reset/confirm',
+];
 const EMAIL_CONFIRM_ENDPOINT = '/auth/email-confirmation/confirm';
 
 type RetriableConfig = InternalAxiosRequestConfig & {

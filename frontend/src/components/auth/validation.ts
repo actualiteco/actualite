@@ -19,14 +19,27 @@ export const signinSchema = Yup.object().shape({
     password: Yup.string().required('Введите пароль'),
 });
 
+const newPasswordField = Yup.string()
+    .required('Введите пароль')
+    .min(PASSWORD_MIN, `Пароль: от ${PASSWORD_MIN} до ${PASSWORD_MAX} символов`)
+    .max(PASSWORD_MAX, `Пароль: от ${PASSWORD_MIN} до ${PASSWORD_MAX} символов`)
+    .matches(PRINTABLE_ASCII_REGEX, 'Пароль может содержать только печатные символы ASCII');
+
 export const signupSchema = Yup.object().shape({
     username: usernameField(),
     email: emailField,
-    password: Yup.string()
-        .required('Введите пароль')
-        .min(PASSWORD_MIN, `Пароль: от ${PASSWORD_MIN} до ${PASSWORD_MAX} символов`)
-        .max(PASSWORD_MAX, `Пароль: от ${PASSWORD_MIN} до ${PASSWORD_MAX} символов`)
-        .matches(PRINTABLE_ASCII_REGEX, 'Пароль может содержать только печатные символы ASCII'),
+    password: newPasswordField,
+});
+
+export const forgotPasswordSchema = Yup.object().shape({
+    email: emailField,
+});
+
+export const resetPasswordSchema = Yup.object().shape({
+    password: newPasswordField,
+    repeatPassword: Yup.string()
+        .required('Повторите пароль')
+        .oneOf([Yup.ref('password')], 'Пароли не совпадают'),
 });
 
 export const isFilled = (values: Record<string, string>): boolean =>

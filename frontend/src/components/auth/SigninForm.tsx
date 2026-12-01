@@ -12,7 +12,11 @@ interface SigninFormValues {
     password: string;
 }
 
-const SigninForm = () => {
+interface SigninFormProps {
+    onForgotPassword?: () => void;
+}
+
+const SigninForm = ({ onForgotPassword }: SigninFormProps) => {
     const login = useAuthStore((state) => state.login);
     const isLoading = useAuthStore((state) => state.isLoading);
 
@@ -70,6 +74,12 @@ const SigninForm = () => {
             <Button type="submit" fullWidth isLoading={isLoading} disabled={disabled}>
                 Войти
             </Button>
+
+            {onForgotPassword && (
+                <Button variant="text" fullWidth onClick={onForgotPassword}>
+                    Забыли пароль?
+                </Button>
+            )}
         </form>
     );
 };
