@@ -9,7 +9,6 @@ import ProfileError from '@components/profile/ProfileError/ProfileError';
 import ProfileHeader from '@components/profile/ProfileHeader/ProfileHeader';
 import ProfileSkeleton from '@components/profile/ProfileSkeleton/ProfileSkeleton';
 
-import { useEmailConfirmationCooldown } from '@hooks/useEmailConfirmationCooldown';
 import { usePaginatedPosts } from '@hooks/usePaginatedPosts';
 import { PostService } from '@services/PostService';
 
@@ -23,12 +22,6 @@ const ProfilePage = () => {
 
     const userId = useAuthStore((state) => state.userId);
     const email = useAuthStore((state) => state.email);
-    const emailVerified = useAuthStore((state) => state.emailVerified);
-    const requestEmailConfirmation = useAuthStore((state) => state.requestEmailConfirmation);
-    const isRequestingEmailConfirmation = useAuthStore(
-        (state) => state.isRequestingEmailConfirmation,
-    );
-    const { secondsLeft, isCoolingDown } = useEmailConfirmationCooldown();
 
     const profile = useProfileStore((state) => state.profile);
     const status = useProfileStore((state) => state.status);
@@ -43,10 +36,6 @@ const ProfilePage = () => {
 
     const [reloadKey, setReloadKey] = useState(0);
     const [isEditing, setIsEditing] = useState(false);
-    const isResendDisabled = isRequestingEmailConfirmation || isCoolingDown;
-    const resendEmailLabel = isCoolingDown
-        ? `Повторить через ${secondsLeft} с`
-        : 'Подтвердить';
 
     useEffect(() => {
         void fetchProfile(isOwn ? undefined : id);
@@ -84,27 +73,6 @@ const ProfilePage = () => {
         setReloadKey((key) => key + 1);
     };
 
-    const handleResendEmail = async () => {
-        if (isResendDisabled) {
-            return;
-        }
-
-        try {
-            const result = await requestEmailConfirmation();
-            if (result === 'already-verified') {
-                toast.info('Почта уже подтверждена');
-            } else {
-                toast.success(
-                    email ? `Письмо отправлено на ${email}` : 'Письмо отправлено на почту',
-                );
-            }
-        } catch (error) {
-            toast.error(
-                getApiErrorMessage(error, 'Не удалось отправить письмо. Попробуйте позже'),
-            );
-        }
-    };
-
     return (
         <AppLayout title="Профиль" showBack={Boolean(id) && !isOwn}>
             {(status === 'idle' || status === 'loading') && (
@@ -124,14 +92,9 @@ const ProfilePage = () => {
                         profile={profile}
                         isOwn={isOwn}
                         email={email}
-                        emailVerified={emailVerified}
-                        isResendingEmail={isRequestingEmailConfirmation}
-                        isResendDisabled={isResendDisabled}
-                        resendEmailLabel={resendEmailLabel}
                         isFollowBusy={isFollowPending}
                         onEdit={() => setIsEditing(true)}
                         onToggleFollow={handleToggleFollow}
-                        onResendEmail={handleResendEmail}
                     />
 
                     <PostList
