@@ -1,6 +1,7 @@
 import { ReactNode } from 'react';
 import AuthenticationPageAsync from '@pages/AuthenticationPage/AuthenticationPage.async';
 import FeedPageAsync from '@pages/FeedPage/FeedPage.async';
+import NotificationsPageAsync from '@pages/NotificationsPage/NotificationsPage.async';
 import PostDetailPageAsync from '@pages/PostDetailPage/PostDetailPage.async';
 import ProfilePageAsync from '@pages/ProfilePage/ProfilePage.async';
 import SearchPageAsync from '@pages/SearchPage/SearchPage.async';
@@ -45,6 +46,11 @@ export const routeConfig: Record<AppRoutes, AppRouteConfig> = {
     [AppRoutes.SEARCH]: {
         path: RoutePath.search,
         element: <SearchPageAsync />,
+        access: 'authOnly',
+    },
+    [AppRoutes.NOTIFICATIONS]: {
+        path: RoutePath.notifications,
+        element: <NotificationsPageAsync />,
         access: 'authOnly',
     },
 };

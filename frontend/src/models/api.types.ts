@@ -4,6 +4,8 @@ import type {
     InternalFeaturesAuthTransportHttpRegisterDTO,
     InternalFeaturesAuthTransportHttpRegisterDTOResponse,
     InternalFeaturesAuthTransportHttpTokensDTOResponse,
+    InternalFeaturesNotificationTransportHttpNotificationDTOResponse,
+    InternalFeaturesNotificationTransportHttpNotificationsWithPaginationDTOResponse,
     InternalFeaturesPostTransportHttpCreatePostDTO,
     InternalFeaturesPostTransportHttpPostDTOResponse,
     InternalFeaturesPostTransportHttpPostWithAuthorDTOResponse,
@@ -18,6 +20,9 @@ export type LoginRequest = InternalFeaturesAuthTransportHttpLoginDTO;
 export type RegisterRequest = InternalFeaturesAuthTransportHttpRegisterDTO;
 export type RegisterResponse = InternalFeaturesAuthTransportHttpRegisterDTOResponse;
 export type TokensResponse = InternalFeaturesAuthTransportHttpTokensDTOResponse;
+
+export type NotificationDTO = InternalFeaturesNotificationTransportHttpNotificationDTOResponse;
+export type NotificationsPage = InternalFeaturesNotificationTransportHttpNotificationsWithPaginationDTOResponse;
 
 export type CreatePostRequest = InternalFeaturesPostTransportHttpCreatePostDTO;
 

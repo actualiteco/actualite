@@ -5,6 +5,7 @@ export enum AppRoutes {
     PROFILE = 'profile',
     OTHERS_PROFILE = 'others_profile',
     SEARCH = 'search',
+    NOTIFICATIONS = 'notifications',
 }
 
 export const RoutePath: Record<AppRoutes, string> = {
@@ -14,6 +15,7 @@ export const RoutePath: Record<AppRoutes, string> = {
     [AppRoutes.PROFILE]: '/profile',
     [AppRoutes.OTHERS_PROFILE]: '/profile/:id',
     [AppRoutes.SEARCH]: '/search',
+    [AppRoutes.NOTIFICATIONS]: '/notifications',
 };
 
 export const getPostPath = (postId: string): string => `/post/${postId}`;
