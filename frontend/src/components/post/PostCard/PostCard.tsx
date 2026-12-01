@@ -62,7 +62,6 @@ const PostCard: FC<PostCardProps> = ({
         }
     };
 
-    // F_Post_5: автор удаляет свой пост
     const handleDelete = async () => {
         setIsDeleting(true);
         try {

@@ -9,12 +9,10 @@ export const ApiErrorCode = {
     UsernameAlreadyUsed: 'USERNAME_ALREADY_USED',
     TokenExpired: 'TOKEN_EXPIRED',
     SessionRevokedOrExpired: 'SESSION_REVOKED_OR_EXPIRED',
-    // todo: после мержа добавить нижние плдчеркивания
-    RequestTooLarge: 'REQUEST IS TOO LARGE',
-    UnsupportedImageType: 'UNSUPPORTED IMAGE TYPE',
+    RequestTooLarge: 'REQUEST_IS_TOO_LARGE',
+    UnsupportedImageType: 'UNSUPPORTED_IMAGE_TYPE',
     AlreadyVerified: 'ALREADY_VERIFIED',
     EmailVerificationRequired: 'EMAIL_VERIFICATION_REQUIRED',
-    // Бэкенд использует этот код и для подтверждения почты.
     PasswordResetTokenInvalidOrExpired: 'PASSWORD_RESET_TOKEN_INVALID_OR_EXPIRED',
 } as const;
 
