@@ -3,6 +3,7 @@ import { NavLink, Link, useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { useUnreadNotifications } from '@hooks/useUnreadNotifications';
 import { useAuthStore } from '@stores/useAuthStore';
+import EmailVerificationBanner from '@components/auth/EmailVerificationBanner/EmailVerificationBanner';
 import { useNotificationStore } from '@stores/useNotificationStore';
 import Icon from '@components/shared/Icon/Icon';
 import { RoutePath } from '@router/paths';
@@ -90,6 +91,7 @@ const AppLayout: FC<AppLayoutProps> = ({ title, showBack = false, children }) =>
                     )}
                     <h1 className={styles.title}>{title}</h1>
                 </div>
+                <EmailVerificationBanner />
                 {children}
             </main>
 

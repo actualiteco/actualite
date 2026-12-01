@@ -1,5 +1,6 @@
 import { ReactNode } from 'react';
 import AuthenticationPageAsync from '@pages/AuthenticationPage/AuthenticationPage.async';
+import ConfirmEmailPageAsync from '@pages/ConfirmEmailPage/ConfirmEmailPage.async';
 import FeedPageAsync from '@pages/FeedPage/FeedPage.async';
 import NotificationsPageAsync from '@pages/NotificationsPage/NotificationsPage.async';
 import PostDetailPageAsync from '@pages/PostDetailPage/PostDetailPage.async';
@@ -52,5 +53,10 @@ export const routeConfig: Record<AppRoutes, AppRouteConfig> = {
         path: RoutePath.notifications,
         element: <NotificationsPageAsync />,
         access: 'authOnly',
+    },
+    [AppRoutes.CONFIRM_EMAIL]: {
+        path: RoutePath.confirm_email,
+        element: <ConfirmEmailPageAsync />,
+        access: 'any',
     },
 };

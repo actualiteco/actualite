@@ -13,7 +13,8 @@ export type IconName =
     | 'more'
     | 'reply'
     | 'trash'
-    | 'image';
+    | 'image'
+    | 'check';
 
 const ICONS: Record<IconName, ReactNode> = {
     home: <path d="M3.5 10.5 12 3.5l8.5 7V20a.5.5 0 0 1-.5.5h-5v-6h-6v6H4a.5.5 0 0 1-.5-.5z" />,
@@ -81,6 +82,7 @@ const ICONS: Record<IconName, ReactNode> = {
             <path d="m20.5 16-5-5-8 8.5" />
         </>
     ),
+    check: <path d="m4.5 12.5 5 5 10-11" />,
 };
 
 interface IconProps {

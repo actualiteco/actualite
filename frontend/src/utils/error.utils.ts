@@ -43,6 +43,9 @@ const CODE_MESSAGES: Partial<Record<string, string>> = {
     [ApiErrorCode.SessionRevokedOrExpired]: 'Сессия истекла. Войдите снова',
     [ApiErrorCode.RequestTooLarge]: 'Файл слишком большой',
     [ApiErrorCode.UnsupportedImageType]: 'Неподходящий формат файла',
+    [ApiErrorCode.AlreadyVerified]: 'Почта уже подтверждена',
+    [ApiErrorCode.EmailVerificationRequired]: 'Подтвердите почту, чтобы выполнить действие',
+    [ApiErrorCode.PasswordResetTokenInvalidOrExpired]: 'Ссылка недействительна или устарела',
     [ApiErrorCode.Internal]: 'Ошибка сервера. Попробуйте позже',
 };
 

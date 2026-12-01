@@ -1,0 +1,24 @@
+.banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+    padding: 10px 12px;
+    border: 0.2px solid var(--border-color);
+    background: var(--accent-bg);
+}
+
+.text {
+    min-width: 0;
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--text-secondary);
+    overflow-wrap: anywhere;
+}
+
+.title {
+    font-weight: 400;
+    color: var(--text-primary);
+}
