@@ -37,12 +37,17 @@ func GetUserUUIDFromCtx(ctx context.Context) (uuid.UUID, error) {
 }
 
 func GetSessionUUIDFromCtx(ctx context.Context) (uuid.UUID, error) {
-	sessionIDValue, ok := ctx.Value(sessionIDKey).(uuid.UUID)
+	sessionIDValue, ok := ctx.Value(sessionIDKey).(string)
 	if !ok {
 		return uuid.Nil(), fmt.Errorf("no sessionID in context: %w", domain.ErrInternal)
 	}
 
-	return sessionIDValue, nil
+	id, err := uuid.Parse(sessionIDValue)
+	if err != nil {
+		return uuid.Nil(), fmt.Errorf("sessionID is invalid: %w", domain.ErrInternal)
+	}
+
+	return id, nil
 }
 
 func getEmailVerifiedFromCtx(ctx context.Context) bool {
