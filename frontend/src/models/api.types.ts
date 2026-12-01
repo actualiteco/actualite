@@ -1,9 +1,11 @@
 /** Короткие имена типов API. Меняются только здесь, если генератор переименует схемы. */
 import type {
     InternalFeaturesAuthTransportHttpConfirmEmailDTORequest,
+    InternalFeaturesAuthTransportHttpConfirmPasswordResetDTORequest,
     InternalFeaturesAuthTransportHttpLoginDTO,
     InternalFeaturesAuthTransportHttpRegisterDTO,
     InternalFeaturesAuthTransportHttpRegisterDTOResponse,
+    InternalFeaturesAuthTransportHttpResetPasswordDTORequest,
     InternalFeaturesAuthTransportHttpTokensDTOResponse,
     InternalFeaturesNotificationTransportHttpNotificationDTOResponse,
     InternalFeaturesNotificationTransportHttpNotificationsWithPaginationDTOResponse,
@@ -19,6 +21,9 @@ import type {
 
 export type LoginRequest = InternalFeaturesAuthTransportHttpLoginDTO;
 export type ConfirmEmailRequest = InternalFeaturesAuthTransportHttpConfirmEmailDTORequest;
+export type ResetPasswordRequest = InternalFeaturesAuthTransportHttpResetPasswordDTORequest;
+export type ConfirmPasswordResetRequest =
+    InternalFeaturesAuthTransportHttpConfirmPasswordResetDTORequest;
 export type RegisterRequest = InternalFeaturesAuthTransportHttpRegisterDTO;
 export type RegisterResponse = InternalFeaturesAuthTransportHttpRegisterDTOResponse;
 export type TokensResponse = InternalFeaturesAuthTransportHttpTokensDTOResponse;

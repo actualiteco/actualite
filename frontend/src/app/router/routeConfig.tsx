@@ -5,6 +5,7 @@ import FeedPageAsync from '@pages/FeedPage/FeedPage.async';
 import NotificationsPageAsync from '@pages/NotificationsPage/NotificationsPage.async';
 import PostDetailPageAsync from '@pages/PostDetailPage/PostDetailPage.async';
 import ProfilePageAsync from '@pages/ProfilePage/ProfilePage.async';
+import ResetPasswordPageAsync from '@pages/ResetPasswordPage/ResetPasswordPage.async';
 import SearchPageAsync from '@pages/SearchPage/SearchPage.async';
 import { AppRoutes, RoutePath } from './paths';
 
@@ -57,6 +58,11 @@ export const routeConfig: Record<AppRoutes, AppRouteConfig> = {
     [AppRoutes.CONFIRM_EMAIL]: {
         path: RoutePath.confirm_email,
         element: <ConfirmEmailPageAsync />,
+        access: 'any',
+    },
+    [AppRoutes.RESET_PASSWORD]: {
+        path: RoutePath.reset_password,
+        element: <ResetPasswordPageAsync />,
         access: 'any',
     },
 };

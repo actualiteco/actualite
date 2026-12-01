@@ -1,9 +1,11 @@
 import $api from '@api/api';
 import type {
     ConfirmEmailRequest,
+    ConfirmPasswordResetRequest,
     LoginRequest,
     RegisterRequest,
     RegisterResponse,
+    ResetPasswordRequest,
     TokensResponse,
 } from '@models/api.types';
 
@@ -31,5 +33,15 @@ export class AuthService {
     static async confirmEmail(token: string): Promise<void> {
         const request: ConfirmEmailRequest = { token };
         await $api.post('/auth/email-confirmation/confirm', request);
+    }
+
+    static async requestPasswordReset(email: string): Promise<void> {
+        const request: ResetPasswordRequest = { email };
+        await $api.post('/auth/password-reset/request', request);
+    }
+
+    static async confirmPasswordReset(token: string, newPassword: string): Promise<void> {
+        const request: ConfirmPasswordResetRequest = { token, new_password: newPassword };
+        await $api.post('/auth/password-reset/confirm', request);
     }
 }
