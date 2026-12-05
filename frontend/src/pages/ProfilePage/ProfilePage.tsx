@@ -1,16 +1,20 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
 
 import AppLayout from '@components/layout/AppLayout/AppLayout';
 import PostList from '@components/post/PostList/PostList';
 import ProfileEditModal from '@components/profile/EditProfileModal/EditProfileModal';
+import FollowListModal, {
+    type FollowListKind,
+} from '@components/profile/FollowListModal/FollowListModal';
 import ProfileError from '@components/profile/ProfileError/ProfileError';
 import ProfileHeader from '@components/profile/ProfileHeader/ProfileHeader';
 import ProfileSkeleton from '@components/profile/ProfileSkeleton/ProfileSkeleton';
 
 import { usePaginatedPosts } from '@hooks/usePaginatedPosts';
 import { PostService } from '@services/PostService';
+import { ProfileService } from '@services/ProfileService';
 
 import { useAuthStore } from '@stores/useAuthStore';
 import { useProfileStore } from '@stores/useProfileStore';
@@ -30,12 +34,15 @@ const ProfilePage = () => {
 
     const fetchProfile = useProfileStore((state) => state.fetchProfile);
     const toggleFollow = useProfileStore((state) => state.toggleFollow);
+    const setProfile = useProfileStore((state) => state.setProfile);
     const reset = useProfileStore((state) => state.reset);
 
     const isOwn = !id || id === userId;
 
     const [reloadKey, setReloadKey] = useState(0);
     const [isEditing, setIsEditing] = useState(false);
+    const [followList, setFollowList] = useState<FollowListKind | null>(null);
+    const followChangedRef = useRef(false);
 
     useEffect(() => {
         void fetchProfile(isOwn ? undefined : id);
@@ -69,6 +76,17 @@ const ProfilePage = () => {
         }
     };
 
+    const handleCloseFollowList = () => {
+        setFollowList(null);
+
+        if (followChangedRef.current && isOwn) {
+            ProfileService.getMe()
+                .then(setProfile)
+                .catch(() => undefined);
+        }
+        followChangedRef.current = false;
+    };
+
     const handleRetry = () => {
         setReloadKey((key) => key + 1);
     };
@@ -95,6 +113,8 @@ const ProfilePage = () => {
                         isFollowBusy={isFollowPending}
                         onEdit={() => setIsEditing(true)}
                         onToggleFollow={handleToggleFollow}
+                        onShowFollowers={() => setFollowList('followers')}
+                        onShowFollowing={() => setFollowList('following')}
                     />
 
                     <PostList
@@ -110,6 +130,19 @@ const ProfilePage = () => {
                         onPostChange={posts.update}
                         onPostDeleted={posts.remove}
                     />
+
+                    {followList && profile.id && (
+                        <FollowListModal
+                            open
+                            kind={followList}
+                            profileId={profile.id}
+                            currentUserId={userId}
+                            onClose={handleCloseFollowList}
+                            onFollowChanged={() => {
+                                followChangedRef.current = true;
+                            }}
+                        />
+                    )}
 
                     {isOwn && (
                         <ProfileEditModal

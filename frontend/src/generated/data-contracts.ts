@@ -263,9 +263,31 @@ export interface InternalFeaturesPostTransportHttpPaginationDTO {
   total_pages?: number;
 }
 
+export interface InternalFeaturesProfileTransportHttpFollowListResponse {
+  pagination?: InternalFeaturesProfileTransportHttpPaginationDTO;
+  users?: InternalFeaturesProfileTransportHttpFollowUserResponse[];
+}
+
 export interface InternalFeaturesProfileTransportHttpFollowResponse {
   /** @example "success" */
   message?: string;
+}
+
+export interface InternalFeaturesProfileTransportHttpFollowUserResponse {
+  /** @example "http://localhost:8080/avatar_url" */
+  avatar_url?: string;
+  /** @example "mark" */
+  display_name?: string;
+  /** @example 10 */
+  followers_count?: number;
+  /** @example 5 */
+  following_count?: number;
+  /** @example "8794e589-0ddb-43ce-9f92-16faafcf4ee4" */
+  id?: string;
+  /** @example true */
+  is_following?: boolean;
+  /** @example "username" */
+  username?: string;
 }
 
 export interface InternalFeaturesProfileTransportHttpProfileResponse {
@@ -301,6 +323,17 @@ export interface InternalFeaturesProfileTransportHttpUpdateProfileRequest {
 export interface InternalFeaturesProfileTransportHttpUploadAvatarResponse {
   /** @example "http://localhost:8333/3,01637037d6" */
   avatar_url?: string;
+}
+
+export interface InternalFeaturesProfileTransportHttpPaginationDTO {
+  /** @example 1 */
+  page?: number;
+  /** @example 20 */
+  page_size?: number;
+  /** @example 20 */
+  total?: number;
+  /** @example 100 */
+  total_pages?: number;
 }
 
 export interface InternalFeaturesSearchTransportHttpSearchPostsByQueryRequest {

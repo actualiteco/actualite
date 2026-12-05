@@ -50,6 +50,21 @@
   color: var(--text-secondary);
 }
 
+.counter {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    color: var(--text-primary);
+    text-decoration: underline;
+  }
+}
+
 .counter strong {
   margin-right: 4px;
   color: var(--text-primary);

@@ -28,6 +28,8 @@ type profileService interface {
 	Update(ctx context.Context, id uuid.UUID, displayName, username, status *string) (domain.User, error)
 	Follow(ctx context.Context, followerID, followingID uuid.UUID) error
 	Unfollow(ctx context.Context, followerID, followingID uuid.UUID) error
+	GetFollowers(ctx context.Context, viewerID, userID uuid.UUID, page, pageSize *uint64) ([]domain.UserSummary, domain.Pagination, error)
+	GetFollowing(ctx context.Context, viewerID, userID uuid.UUID, page, pageSize *uint64) ([]domain.UserSummary, domain.Pagination, error)
 	IsUsernameTaken(ctx context.Context, username string) (bool, error)
 	UploadAvatar(ctx context.Context, id uuid.UUID, data []byte) (string, error)
 }
@@ -77,6 +79,18 @@ func (h *ProfileHTTPHandler) Routes() []server.Route {
 			Method:       http.MethodPost,
 			URL:          "/profile/{userID}/unfollow",
 			Handler:      h.Unfollow,
+			AuthRequired: true,
+		},
+		{
+			Method:       http.MethodGet,
+			URL:          "/profile/{userID}/followers",
+			Handler:      h.GetFollowers,
+			AuthRequired: true,
+		},
+		{
+			Method:       http.MethodGet,
+			URL:          "/profile/{userID}/following",
+			Handler:      h.GetFollowing,
 			AuthRequired: true,
 		},
 		{
