@@ -13,6 +13,7 @@ import type {
     InternalFeaturesPostTransportHttpPostDTOResponse,
     InternalFeaturesPostTransportHttpPostWithAuthorDTOResponse,
     InternalFeaturesPostTransportHttpPostsWithPaginationDTOResponse,
+    InternalFeaturesProfileTransportHttpFollowListResponse,
     InternalFeaturesProfileTransportHttpProfileResponse,
     InternalFeaturesProfileTransportHttpUpdateProfileRequest,
     InternalFeaturesSearchTransportHttpSearchPostsByQueryRequest,
@@ -41,4 +42,5 @@ export type Profile = InternalFeaturesProfileTransportHttpProfileResponse;
 export type UpdateProfileRequest = InternalFeaturesProfileTransportHttpUpdateProfileRequest;
 
 export type SearchUserDTO = InternalFeaturesSearchTransportHttpUserSearchDTOResponse;
+export type UsersPageDTO = InternalFeaturesProfileTransportHttpFollowListResponse;
 export type SearchPostsByQueryRequest = InternalFeaturesSearchTransportHttpSearchPostsByQueryRequest;

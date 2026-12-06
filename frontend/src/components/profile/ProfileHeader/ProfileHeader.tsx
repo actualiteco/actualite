@@ -12,6 +12,8 @@ interface ProfileHeaderProps {
     isFollowBusy: boolean;
     onEdit: () => void;
     onToggleFollow: () => void;
+    onShowFollowers: () => void;
+    onShowFollowing: () => void;
 }
 
 const ProfileHeader: FC<ProfileHeaderProps> = ({
@@ -21,6 +23,8 @@ const ProfileHeader: FC<ProfileHeaderProps> = ({
     isFollowBusy,
     onEdit,
     onToggleFollow,
+    onShowFollowers,
+    onShowFollowing,
 }) => (
     <section className={styles.header}>
         <Avatar url={profile.avatarUrl} name={getDisplayName(profile)} size={96} />
@@ -32,12 +36,12 @@ const ProfileHeader: FC<ProfileHeaderProps> = ({
             {isOwn && email && <p className={styles.email}>{email}</p>}
 
             <div className={styles.counters}>
-                <span className={styles.counter}>
+                <button type="button" className={styles.counter} onClick={onShowFollowers}>
                     <strong>{profile.followersCount}</strong>подписчиков
-                </span>
-                <span className={styles.counter}>
+                </button>
+                <button type="button" className={styles.counter} onClick={onShowFollowing}>
                     <strong>{profile.followingCount}</strong>подписок
-                </span>
+                </button>
             </div>
         </div>
 

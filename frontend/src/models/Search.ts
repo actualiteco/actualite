@@ -1,4 +1,4 @@
-import type { SearchUserDTO } from './api.types';
+import type { SearchUserDTO, UsersPageDTO } from './api.types';
 
 export interface SearchUser {
     id: string;
@@ -14,4 +14,14 @@ export const toSearchUser = (dto: SearchUserDTO): SearchUser => ({
     displayName: dto.display_name ?? null,
     avatarUrl: dto.avatar_url ?? null,
     isFollowing: dto.is_following === true,
+});
+
+export interface UsersPage {
+    users: SearchUser[];
+    totalPages?: number;
+}
+
+export const toUsersPage = (dto: UsersPageDTO): UsersPage => ({
+    users: (dto.users ?? []).map(toSearchUser),
+    totalPages: dto.pagination?.total_pages,
 });

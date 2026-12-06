@@ -387,10 +387,43 @@ definitions:
         example: 100
         type: integer
     type: object
+  internal_features_profile_transport_http.FollowListResponse:
+    properties:
+      pagination:
+        $ref: '#/definitions/internal_features_profile_transport_http.paginationDTO'
+      users:
+        items:
+          $ref: '#/definitions/internal_features_profile_transport_http.FollowUserResponse'
+        type: array
+    type: object
   internal_features_profile_transport_http.FollowResponse:
     properties:
       message:
         example: success
+        type: string
+    type: object
+  internal_features_profile_transport_http.FollowUserResponse:
+    properties:
+      avatar_url:
+        example: http://localhost:8080/avatar_url
+        type: string
+      display_name:
+        example: mark
+        type: string
+      followers_count:
+        example: 10
+        type: integer
+      following_count:
+        example: 5
+        type: integer
+      id:
+        example: 8794e589-0ddb-43ce-9f92-16faafcf4ee4
+        type: string
+      is_following:
+        example: true
+        type: boolean
+      username:
+        example: username
         type: string
     type: object
   internal_features_profile_transport_http.ProfileResponse:
@@ -440,6 +473,21 @@ definitions:
       avatar_url:
         example: http://localhost:8333/3,01637037d6
         type: string
+    type: object
+  internal_features_profile_transport_http.paginationDTO:
+    properties:
+      page:
+        example: 1
+        type: integer
+      page_size:
+        example: 20
+        type: integer
+      total:
+        example: 20
+        type: integer
+      total_pages:
+        example: 100
+        type: integer
     type: object
   internal_features_search_transport_http.SearchPostsByQueryRequest:
     properties:
@@ -1395,6 +1443,118 @@ paths:
       security:
       - BearerAuth: []
       summary: Подписаться на пользователя
+      tags:
+      - Profile
+  /profile/{userID}/followers:
+    get:
+      consumes:
+      - application/json
+      description: Возвращает список пользователей, подписанных на пользователя по
+        userID с поддержкой пагинации через параметры page и page_size. Поле is_following
+        считается относительно авторизованного пользователя
+      parameters:
+      - description: User ID (UUID)
+        example: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+        format: uuid
+        in: path
+        name: userID
+        required: true
+        type: string
+      - default: 1
+        description: Номер страницы
+        in: query
+        minimum: 1
+        name: page
+        type: integer
+      - default: 20
+        description: Размер страницы
+        in: query
+        maximum: 30
+        minimum: 1
+        name: page_size
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Список возвращён (если он пуст - будет пустой массив)
+          schema:
+            $ref: '#/definitions/internal_features_profile_transport_http.FollowListResponse'
+        "400":
+          description: Неверный запрос
+          schema:
+            $ref: '#/definitions/actualiteco_actualite_internal_core_domain.CustomError'
+        "401":
+          description: Пользователь неавторизован
+          schema:
+            $ref: '#/definitions/actualiteco_actualite_internal_core_domain.CustomError'
+        "404":
+          description: Пользователь не найден
+          schema:
+            $ref: '#/definitions/actualiteco_actualite_internal_core_domain.CustomError'
+        "500":
+          description: Внутренняя ошибка сервера
+          schema:
+            $ref: '#/definitions/actualiteco_actualite_internal_core_domain.InternalError'
+      security:
+      - BearerAuth: []
+      summary: Получить подписчиков пользователя
+      tags:
+      - Profile
+  /profile/{userID}/following:
+    get:
+      consumes:
+      - application/json
+      description: Возвращает список пользователей, на которых подписан пользователь
+        по userID с поддержкой пагинации через параметры page и page_size. Поле is_following
+        считается относительно авторизованного пользователя
+      parameters:
+      - description: User ID (UUID)
+        example: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+        format: uuid
+        in: path
+        name: userID
+        required: true
+        type: string
+      - default: 1
+        description: Номер страницы
+        in: query
+        minimum: 1
+        name: page
+        type: integer
+      - default: 20
+        description: Размер страницы
+        in: query
+        maximum: 30
+        minimum: 1
+        name: page_size
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Список возвращён (если он пуст - будет пустой массив)
+          schema:
+            $ref: '#/definitions/internal_features_profile_transport_http.FollowListResponse'
+        "400":
+          description: Неверный запрос
+          schema:
+            $ref: '#/definitions/actualiteco_actualite_internal_core_domain.CustomError'
+        "401":
+          description: Пользователь неавторизован
+          schema:
+            $ref: '#/definitions/actualiteco_actualite_internal_core_domain.CustomError'
+        "404":
+          description: Пользователь не найден
+          schema:
+            $ref: '#/definitions/actualiteco_actualite_internal_core_domain.CustomError'
+        "500":
+          description: Внутренняя ошибка сервера
+          schema:
+            $ref: '#/definitions/actualiteco_actualite_internal_core_domain.InternalError'
+      security:
+      - BearerAuth: []
+      summary: Получить подписки пользователя
       tags:
       - Profile
   /profile/{userID}/posts:

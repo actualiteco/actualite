@@ -1,5 +1,7 @@
 import $api from '@api/api';
 import { toProfile, toUpdateRequest, type Profile, type ProfileChanges } from '@models/Profile';
+import { toUsersPage, type UsersPage } from '@models/Search';
+import type { UsersPageDTO } from '@models/api.types';
 import type {
     InternalFeaturesProfileTransportHttpProfileResponse,
     InternalFeaturesProfileTransportHttpUploadAvatarResponse,
@@ -36,6 +38,20 @@ export class ProfileService {
             throw new Error('Сервер не вернул адрес аватара');
         }
         return data.avatar_url;
+    }
+
+    static async getFollowers(userId: string, page: number, pageSize: number): Promise<UsersPage> {
+        const { data } = await $api.get<UsersPageDTO>(`/profile/${userId}/followers`, {
+            params: { page, page_size: pageSize },
+        });
+        return toUsersPage(data);
+    }
+
+    static async getFollowing(userId: string, page: number, pageSize: number): Promise<UsersPage> {
+        const { data } = await $api.get<UsersPageDTO>(`/profile/${userId}/following`, {
+            params: { page, page_size: pageSize },
+        });
+        return toUsersPage(data);
     }
 
     static async follow(userId: string): Promise<void> {

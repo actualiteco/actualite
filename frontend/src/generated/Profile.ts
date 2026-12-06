@@ -14,6 +14,7 @@ import {
   ActualitecoActualiteInternalCoreDomainCustomError,
   ActualitecoActualiteInternalCoreDomainInternalError,
   InternalFeaturesPostTransportHttpPostsWithPaginationDTOResponse,
+  InternalFeaturesProfileTransportHttpFollowListResponse,
   InternalFeaturesProfileTransportHttpFollowResponse,
   InternalFeaturesProfileTransportHttpProfileResponse,
   InternalFeaturesProfileTransportHttpUpdateProfileRequest,
@@ -170,6 +171,88 @@ export class Profile<
     >({
       path: `/profile/${userId}/follow`,
       method: "POST",
+      secure: true,
+      type: ContentType.Json,
+      format: "json",
+      ...params,
+    });
+  /**
+   * @description Получить список пользователей, подписанных на пользователя по userID.
+   *
+   * @tags Profile
+   * @name FollowersList
+   * @summary Получить подписчиков пользователя
+   * @request GET:/profile/{userID}/followers
+   * @secure
+   */
+  followersList = (
+    userId: string,
+    query?: {
+      /**
+       * Номер страницы
+       * @min 1
+       * @default 1
+       */
+      page?: number;
+      /**
+       * Размер страницы
+       * @min 1
+       * @max 30
+       * @default 20
+       */
+      page_size?: number;
+    },
+    params: RequestParams = {},
+  ) =>
+    this.request<
+      InternalFeaturesProfileTransportHttpFollowListResponse,
+      | ActualitecoActualiteInternalCoreDomainCustomError
+      | ActualitecoActualiteInternalCoreDomainInternalError
+    >({
+      path: `/profile/${userId}/followers`,
+      method: "GET",
+      query: query,
+      secure: true,
+      type: ContentType.Json,
+      format: "json",
+      ...params,
+    });
+  /**
+   * @description Получить список пользователей, на которых подписан пользователь по userID.
+   *
+   * @tags Profile
+   * @name FollowingList
+   * @summary Получить подписки пользователя
+   * @request GET:/profile/{userID}/following
+   * @secure
+   */
+  followingList = (
+    userId: string,
+    query?: {
+      /**
+       * Номер страницы
+       * @min 1
+       * @default 1
+       */
+      page?: number;
+      /**
+       * Размер страницы
+       * @min 1
+       * @max 30
+       * @default 20
+       */
+      page_size?: number;
+    },
+    params: RequestParams = {},
+  ) =>
+    this.request<
+      InternalFeaturesProfileTransportHttpFollowListResponse,
+      | ActualitecoActualiteInternalCoreDomainCustomError
+      | ActualitecoActualiteInternalCoreDomainInternalError
+    >({
+      path: `/profile/${userId}/following`,
+      method: "GET",
+      query: query,
       secure: true,
       type: ContentType.Json,
       format: "json",

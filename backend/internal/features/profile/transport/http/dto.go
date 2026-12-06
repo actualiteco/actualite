@@ -75,3 +75,50 @@ func toProfileResponse(user domain.User) ProfileResponse {
 		IsFollowing:    user.IsFollowing,
 	}
 }
+
+type FollowUserResponse struct {
+	ID             string  `json:"id" example:"8794e589-0ddb-43ce-9f92-16faafcf4ee4"`
+	Username       string  `json:"username" example:"username"`
+	DisplayName    *string `json:"display_name" example:"mark"`
+	AvatarURL      *string `json:"avatar_url" example:"http://localhost:8080/avatar_url"`
+	IsFollowing    bool    `json:"is_following" example:"true"`
+	FollowersCount uint64  `json:"followers_count" example:"10"`
+	FollowingCount uint64  `json:"following_count" example:"5"`
+}
+
+type paginationDTO struct {
+	Page       uint64 `json:"page" example:"1"`
+	PageSize   uint64 `json:"page_size" example:"20"`
+	Total      uint64 `json:"total" example:"20"`
+	TotalPages uint64 `json:"total_pages" example:"100"`
+}
+
+type FollowListResponse struct {
+	Users      []FollowUserResponse `json:"users"`
+	Pagination paginationDTO        `json:"pagination"`
+}
+
+func toFollowListResponse(users []domain.UserSummary, pagination domain.Pagination) FollowListResponse {
+	items := make([]FollowUserResponse, len(users))
+	for i, user := range users {
+		items[i] = FollowUserResponse{
+			ID:             user.ID.String(),
+			Username:       user.Username,
+			DisplayName:    user.DisplayName,
+			AvatarURL:      user.AvatarURL,
+			IsFollowing:    user.IsFollowing,
+			FollowersCount: user.FollowersCount,
+			FollowingCount: user.FollowingCount,
+		}
+	}
+
+	return FollowListResponse{
+		Users: items,
+		Pagination: paginationDTO{
+			Page:       pagination.Page,
+			PageSize:   pagination.PageSize,
+			Total:      pagination.Total,
+			TotalPages: pagination.TotalPages,
+		},
+	}
+}

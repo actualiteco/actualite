@@ -20,6 +20,7 @@ type fileStorage interface {
 
 type txManager interface {
 	DoWrite(ctx context.Context, fn func(context.Context) error) error
+	Do(ctx context.Context, fn func(ctx context.Context) error) error
 }
 
 type notificationsRepo interface {
@@ -33,6 +34,10 @@ type usersRepo interface {
 	UpdateProfile(ctx context.Context, id uuid.UUID, displayName, username, status *string) error
 	Follow(ctx context.Context, followerID, followingID uuid.UUID) error
 	Unfollow(ctx context.Context, followerID, followingID uuid.UUID) error
+	GetFollowersCount(ctx context.Context, userID uuid.UUID) (uint64, bool, error)
+	GetFollowingCount(ctx context.Context, userID uuid.UUID) (uint64, bool, error)
+	GetFollowers(ctx context.Context, viewerID, userID uuid.UUID, limit, offset uint64) ([]domain.UserSummary, error)
+	GetFollowing(ctx context.Context, viewerID, userID uuid.UUID, limit, offset uint64) ([]domain.UserSummary, error)
 	IsUsernameTaken(ctx context.Context, username string) (bool, error)
 	UpdateAvatar(ctx context.Context, id uuid.UUID, avatarURL string) error
 }
