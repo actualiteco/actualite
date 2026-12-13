@@ -6,7 +6,7 @@
   "scripts": {
     "build:dev": "ts-node --project tsconfig.webpack.json node_modules/webpack-cli/bin/cli.js --env mode=development",
     "start": "webpack serve --env port=3000",
-    "build:prod": "webpack --env mode=production",
+    "build:prod": "ts-node --project tsconfig.webpack.json node_modules/webpack-cli/bin/cli.js --env mode=production",
     "typecheck": "tsc --noEmit",
     
     "generate-api": "swagger-typescript-api generate -p ../backend/docs/swagger.json -o ./src/generated -n api.ts --axios --modular"

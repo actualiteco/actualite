@@ -3,11 +3,13 @@ services:
     container_name: actualite-app
     build: .
     ports:
-      - "8080:8080"
+      - "127.0.0.1:8080:8080"
     environment:
       - POSTGRES_HOST=db-postgres:5432
       - SEAWEEDFS_MASTER_URL=http://seaweedfs:9333
       - SEAWEEDFS_VOLUME_SERVER=seaweedfs:8080
+      - SEAWEEDFS_PUBLIC_URL=${SEAWEEDFS_PUBLIC_URL}
+      - HTTP_FRONTEND_BASE_URL=${HTTP_FRONTEND_BASE_URL:-http://localhost:3000}
       - SMTP_MAILHOG_HOST=mailhog
       - SMTP_MAILHOG_PORT=1025
       - SMTP_MAILHOG_FROM=no-reply@actualite.co
@@ -26,6 +28,23 @@ services:
         condition: service_started
       mailhog:
         condition: service_started
+    restart: always
+
+  frontend:
+    container_name: actualite-frontend
+    build: ../frontend
+    profiles:
+      - vps
+    networks:
+      - default
+      - proxy
+    volumes:
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - actualite
+      - seaweedfs
+    restart: always
 
   db-postgres:
     image: postgres:18.1-bookworm
@@ -37,7 +56,7 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql
     ports:
-      - "5433:5432"
+      - "127.0.0.1:5433:5432"
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
       interval: 10s
@@ -50,8 +69,8 @@ services:
     container_name: seaweedfs-storage
     command: "server -dir=/data"
     ports:
-      - "9333:9333"
-      - "8333:8080"
+      - "127.0.0.1:9333:9333"
+      - "127.0.0.1:8333:8080"
     volumes:
       - seaweedfs_data:/data
     restart: always
@@ -63,8 +82,8 @@ services:
       - MH_STORAGE=maildir
       - MH_MAILDIR_PATH=/maildir
     ports:
-      - "1025:1025"
-      - "8025:8025"
+      - "127.0.0.1:1025:1025"
+      - "127.0.0.1:8025:8025"
     volumes:
       - mailhog_data:/maildir
     restart: always
@@ -74,7 +93,7 @@ services:
     container_name: redis-cache
     command: redis-server --save 100 1 --loglevel warning --requirepass ${REDIS_PASSWORD}
     ports:
-      - "6379:6379"
+      - "127.0.0.1:6379:6379"
     volumes:
       - redis_data:/data
     healthcheck:
@@ -95,10 +114,10 @@ services:
 
   swagger:
     build:
-      context: ${PROJECT_ROOT}
+      context: ${PROJECT_ROOT:-.}
       dockerfile: docs/Dockerfile
     volumes:
-      - ${PROJECT_ROOT}:/code
+      - ${PROJECT_ROOT:-.}:/code
 
 volumes:
   postgres_data:
@@ -109,3 +128,13 @@ volumes:
     name: actualite_mailhog_data
   redis_data:
     name: actualite_redis_data
+  caddy_data:
+    name: actualite_caddy_data
+  caddy_config:
+    name: actualite_caddy_config
+
+networks:
+  default:
+  proxy:
+    external: true
+    name: ${PROXY_NETWORK:-poly-stats_default}

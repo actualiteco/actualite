@@ -1,0 +1,17 @@
+:80 {
+	encode zstd gzip
+
+	handle_path /api/* {
+		reverse_proxy actualite:8080
+	}
+
+	handle_path /storage/* {
+		reverse_proxy seaweedfs:8080
+	}
+
+	handle {
+		root * /srv
+		try_files {path} /index.html
+		file_server
+	}
+}
