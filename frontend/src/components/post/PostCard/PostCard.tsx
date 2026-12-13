@@ -5,6 +5,7 @@ import PostActionsMenu from '@components/post/PostActionsMenu/PostActionsMenu';
 import Avatar from '@components/shared/Avatar/Avatar';
 import Icon from '@components/shared/Icon/Icon';
 import { PostService } from '@services/PostService';
+import { useAuthStore } from '@stores/useAuthStore';
 import { getHashtagSearchPath, getPostPath, getProfilePath } from '@router/paths';
 import type { Post } from '@models/api.types';
 import { getApiErrorMessage } from '@utils/error.utils';
@@ -30,12 +31,19 @@ const PostCard: FC<PostCardProps> = ({
     const [isLikeBusy, setIsLikeBusy] = useState(false);
     const [isDeleting, setIsDeleting] = useState(false);
 
+    const authUserId = useAuthStore((state) => state.userId);
+    const authAvatarUrl = useAuthStore((state) => state.avatarUrl);
+
     if (!post.id) {
         return null;
     }
     const postId = post.id;
     const isOwn = Boolean(currentUserId) && post.user_id === currentUserId;
     const authorName = post.display_name || post.username || '';
+    const avatarUrl =
+        authUserId && post.user_id === authUserId
+            ? authAvatarUrl || post.avatar_url
+            : post.avatar_url;
 
     const handleLike = async () => {
         if (isLikeBusy) {
@@ -85,10 +93,10 @@ const PostCard: FC<PostCardProps> = ({
         <article className={styles.card}>
             {post.user_id ? (
                 <Link to={getProfilePath(post.user_id)} aria-label={`Профиль ${authorName}`}>
-                    <Avatar url={post.avatar_url} name={authorName} />
+                    <Avatar url={avatarUrl} name={authorName} />
                 </Link>
             ) : (
-                <Avatar url={post.avatar_url} name={authorName} />
+                <Avatar url={avatarUrl} name={authorName} />
             )}
 
             <div className={styles.body}>
