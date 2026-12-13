@@ -76,6 +76,7 @@ const FollowToggle = ({ user, onChanged, onStale }: FollowToggleProps) => {
             variant={isFollowing ? 'outlined' : 'contained'}
             onClick={handleClick}
             disabled={isPending}
+            className={styles.followButton}
             aria-label={`${isFollowing ? 'Отписаться от' : 'Подписаться на'} @${user.username}`}
         >
             {isFollowing ? 'Отписаться' : 'Подписаться'}

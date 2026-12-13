@@ -1,10 +1,13 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import UserActionsMenu from '@components/search/UserActionsMenu/UserActionsMenu';
+import { toast } from 'react-toastify';
 import Avatar from '@components/shared/Avatar/Avatar';
 import Button from '@components/shared/Button/Button';
 import type { SearchUser } from '@models/Search';
 import type { UserSearchStatus } from '@hooks/useUserSearch';
 import { getProfilePath } from '@router/paths';
+import { ProfileService } from '@services/ProfileService';
+import { getApiErrorMessage, parseApiError } from '@utils/error.utils';
 import styles from './UserSearchList.module.scss';
 
 interface UserSearchListProps {
@@ -17,6 +20,64 @@ interface UserSearchListProps {
 }
 
 const getDisplayName = (user: SearchUser): string => user.displayName?.trim() || user.username;
+
+interface FollowToggleProps {
+    user: SearchUser;
+    onRefresh: () => void;
+}
+
+const FollowToggle = ({ user, onRefresh }: FollowToggleProps) => {
+    const [isFollowing, setIsFollowing] = useState(user.isFollowing);
+    const [isPending, setIsPending] = useState(false);
+
+    useEffect(() => {
+        setIsFollowing(user.isFollowing);
+    }, [user.isFollowing]);
+
+    const handleClick = async () => {
+        if (isPending) {
+            return;
+        }
+
+        const next = !isFollowing;
+        setIsPending(true);
+
+        try {
+            if (next) {
+                await ProfileService.follow(user.id);
+            } else {
+                await ProfileService.unfollow(user.id);
+            }
+            setIsFollowing(next);
+            onRefresh();
+        } catch (error) {
+            const { status } = parseApiError(error);
+
+            if (status === 400) {
+                toast.info('Состояние подписки обновлено');
+                onRefresh();
+            } else if (status === 429) {
+                toast.error('Достигнут лимит подписок (50 в час). Попробуйте позже');
+            } else {
+                toast.error(getApiErrorMessage(error, 'Не удалось выполнить действие'));
+            }
+        } finally {
+            setIsPending(false);
+        }
+    };
+
+    return (
+        <Button
+            variant={isFollowing ? 'outlined' : 'contained'}
+            onClick={handleClick}
+            disabled={isPending}
+            className={styles.followButton}
+            aria-label={`${isFollowing ? 'Отписаться от' : 'Подписаться на'} @${user.username}`}
+        >
+            {isFollowing ? 'Отписаться' : 'Подписаться'}
+        </Button>
+    );
+};
 
 const UserSearchList = ({
     users,
@@ -82,12 +143,7 @@ const UserSearchList = ({
                             </Link>
 
                             {currentUserId && user.id !== currentUserId && (
-                                <UserActionsMenu
-                                    userId={user.id}
-                                    username={user.username}
-                                    initialIsFollowing={user.isFollowing}
-                                    onRefresh={onRefresh}
-                                />
+                                <FollowToggle user={user} onRefresh={onRefresh} />
                             )}
                         </div>
                     </li>

@@ -55,6 +55,7 @@ const ProfileHeader: FC<ProfileHeaderProps> = ({
                     variant={profile.isFollowing ? 'outlined' : 'contained'}
                     onClick={onToggleFollow}
                     disabled={isFollowBusy}
+                    className={styles.followButton}
                 >
                     {profile.isFollowing ? 'Отписаться' : 'Подписаться'}
                 </Button>

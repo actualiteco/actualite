@@ -80,6 +80,11 @@
     padding-top: 8px;
 }
 
+.followButton {
+    flex-shrink: 0;
+    width: 130px;
+}
+
 .skeletonList {
     border-top: 0.2px solid var(--border-color);
 }
