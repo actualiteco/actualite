@@ -5,7 +5,7 @@ import styles from './ThemeToggle.module.scss';
 
 interface ThemeToggleProps {
     /**
-     * floating — плавающий переключатель для страниц без лейаута (auth, 404 и т.п.);
+     * floating — квадратная кнопка для страниц без лейаута (auth, 404 и т.п.);
      * inline — пункт в сайдбаре/нижней панели AppLayout
      */
     variant?: 'floating' | 'inline';
@@ -14,6 +14,7 @@ interface ThemeToggleProps {
 const ThemeToggle: React.FC<ThemeToggleProps> = ({ variant = 'floating' }) => {
     const theme = useThemeStore((state) => state.theme);
     const toggleTheme = useThemeStore((state) => state.toggleTheme);
+    const iconName = theme === 'light' ? 'sun' : 'moon';
 
     if (variant === 'inline') {
         return (
@@ -24,7 +25,7 @@ const ThemeToggle: React.FC<ThemeToggleProps> = ({ variant = 'floating' }) => {
                 aria-label="Переключить тему"
             >
                 <span className={styles.inlineIcon}>
-                    <Icon name={theme === 'light' ? 'sun' : 'moon'} size={16} />
+                    <Icon name={iconName} size={16} />
                 </span>
                 <span className={styles.inlineLabel}>Тема</span>
             </button>
@@ -32,12 +33,13 @@ const ThemeToggle: React.FC<ThemeToggleProps> = ({ variant = 'floating' }) => {
     }
 
     return (
-        <button className={styles.toggle} onClick={toggleTheme} aria-label="Переключить тему">
-            <div className={styles.switch}>
-                <div className={`${styles.slider} ${theme === 'light' ? styles.active : ''}`}>
-                    <Icon name={theme === 'light' ? 'sun' : 'moon'} size={14} className={styles.icon} />
-                </div>
-            </div>
+        <button
+            type="button"
+            className={styles.toggle}
+            onClick={toggleTheme}
+            aria-label="Переключить тему"
+        >
+            <Icon name={iconName} size={18} />
         </button>
     );
 };

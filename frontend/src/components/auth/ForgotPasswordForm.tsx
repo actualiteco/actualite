@@ -72,9 +72,9 @@ const ForgotPasswordForm = () => {
             </p>
 
             <TextField
+                label="Email"
                 name="email"
                 type="email"
-                placeholder="Email"
                 autoComplete="email"
                 autoFocus
                 value={formik.values.email}

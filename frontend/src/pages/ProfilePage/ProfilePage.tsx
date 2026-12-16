@@ -1,9 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
 
 import AppLayout from '@components/layout/AppLayout/AppLayout';
 import PostList from '@components/post/PostList/PostList';
+import Button from '@components/shared/Button/Button';
 import ProfileEditModal from '@components/profile/EditProfileModal/EditProfileModal';
 import FollowListModal, {
     type FollowListKind,
@@ -16,6 +17,7 @@ import { usePaginatedPosts } from '@hooks/usePaginatedPosts';
 import { useDocumentTitle } from '@hooks/useDocumentTitle';
 import { PostService } from '@services/PostService';
 import { ProfileService } from '@services/ProfileService';
+import { RoutePath } from '@router/paths';
 
 import { useAuthStore } from '@stores/useAuthStore';
 import { useProfileStore } from '@stores/useProfileStore';
@@ -24,6 +26,7 @@ import { getApiErrorMessage, parseApiError } from '@utils/error.utils';
 
 const ProfilePage = () => {
     const { id } = useParams<{ id: string }>();
+    const navigate = useNavigate();
 
     const userId = useAuthStore((state) => state.userId);
     const email = useAuthStore((state) => state.email);
@@ -128,6 +131,13 @@ const ProfilePage = () => {
                         loadedOnce={posts.loadedOnce}
                         currentUserId={userId}
                         emptyTitle="Постов пока нет"
+                        emptyAction={
+                            isOwn ? (
+                                <Button onClick={() => navigate(RoutePath.feed)}>
+                                    Написать первый пост
+                                </Button>
+                            ) : undefined
+                        }
                         showParentLink
                         onLoadMore={posts.loadMore}
                         onPostChange={posts.update}

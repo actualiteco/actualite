@@ -48,9 +48,9 @@ const SigninForm = ({ onForgotPassword }: SigninFormProps) => {
             <p className={styles.subtitle}>Продолжайте делиться мыслями</p>
 
             <TextField
+                label="Email"
                 name="email"
                 type="email"
-                placeholder="Email"
                 autoComplete="email"
                 value={formik.values.email}
                 onChange={formik.handleChange}
@@ -60,9 +60,9 @@ const SigninForm = ({ onForgotPassword }: SigninFormProps) => {
             />
 
             <TextField
+                label="Пароль"
                 name="password"
                 type="password"
-                placeholder="Пароль"
                 autoComplete="current-password"
                 value={formik.values.password}
                 onChange={formik.handleChange}

@@ -179,7 +179,12 @@ const PostComposer: FC<PostComposerProps> = ({
                             {length}/{POST_MAX_LENGTH}
                         </span>
                     </div>
-                    <Button type="submit" disabled={!canSubmit} isLoading={isSubmitting}>
+                    <Button
+                        type="submit"
+                        className={styles.submit}
+                        disabled={!canSubmit}
+                        isLoading={isSubmitting}
+                    >
                         {submitLabel}
                     </Button>
                 </div>

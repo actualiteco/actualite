@@ -30,6 +30,11 @@
         opacity: 0.4;
         cursor: not-allowed;
     }
+
+    &[aria-busy='true'] {
+        opacity: 0.78;
+        cursor: progress;
+    }
 }
 
 .spinner {

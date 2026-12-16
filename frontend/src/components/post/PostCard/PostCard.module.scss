@@ -3,13 +3,7 @@
   gap: 12px;
   padding: 14px 0;
   border-bottom: 1px solid var(--border-color);
-  border-radius: 2px;
-  transition: background-color 160ms ease;
   animation: cardIn 200ms ease both;
-
-  &:hover {
-    background: var(--bg-hover);
-  }
 }
 
 @keyframes cardIn {
@@ -85,9 +79,17 @@
   color: var(--text-primary);
   font-size: 15px;
   line-height: 1.45;
-  text-decoration: none;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  transition: text-decoration-color 160ms ease;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+
+  &:hover {
+    text-decoration-color: var(--text-secondary);
+  }
 }
 
 .image {
@@ -210,6 +212,10 @@
   }
 
   .image {
+    transition: none;
+  }
+
+  .content {
     transition: none;
   }
 

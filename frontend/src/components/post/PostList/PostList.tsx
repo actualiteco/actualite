@@ -1,4 +1,4 @@
-import React, { FC, useEffect, useRef } from 'react';
+import React, { FC, ReactNode, useEffect, useRef } from 'react';
 import Button from '@components/shared/Button/Button';
 import EmptyState from '@components/shared/EmptyState/EmptyState';
 import PostCard from '@components/post/PostCard/PostCard';
@@ -16,6 +16,7 @@ interface PostListProps {
     mode?: 'infinite' | 'button';
     emptyTitle: string;
     emptyText?: string;
+    emptyAction?: ReactNode;
     compactEmpty?: boolean;
     showParentLink?: boolean;
     onLoadMore: () => void;
@@ -72,6 +73,7 @@ const PostList: FC<PostListProps> = ({
     mode = 'infinite',
     emptyTitle,
     emptyText,
+    emptyAction,
     compactEmpty = false,
     showParentLink = false,
     onLoadMore,
@@ -102,6 +104,7 @@ const PostList: FC<PostListProps> = ({
                 ) : (
                     <EmptyState title={emptyTitle}>
                         {emptyText && <p>{emptyText}</p>}
+                        {emptyAction && <div className={styles.emptyAction}>{emptyAction}</div>}
                     </EmptyState>
                 ))}
 

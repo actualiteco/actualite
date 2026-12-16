@@ -9,7 +9,7 @@ import { useAuthStore } from '@stores/useAuthStore';
 import { getHashtagSearchPath, getPostPath, getProfilePath } from '@router/paths';
 import type { Post } from '@models/api.types';
 import { getApiErrorMessage } from '@utils/error.utils';
-import { formatPostDate } from '@utils/time.utils';
+import { formatRelativeTime } from '@utils/time.utils';
 import styles from './PostCard.module.scss';
 import { truncate } from '@utils/string.utils';
 
@@ -117,7 +117,7 @@ const PostCard: FC<PostCardProps> = ({
                             <span className={styles.author}>{authorName}</span>
                         )}
                         {post.username && <span className={styles.meta}>@{post.username}</span>}
-                        <span className={styles.meta}>{formatPostDate(post.created_at)}</span>
+                        <span className={styles.meta}>{formatRelativeTime(post.created_at ?? '')}</span>
                     </div>
                     {isOwn && <PostActionsMenu isDeleting={isDeleting} onDelete={handleDelete} />}
                 </div>
@@ -188,7 +188,7 @@ const PostCard: FC<PostCardProps> = ({
                         }}
                     >
                         <Icon name="heart" size={16} filled={Boolean(post.is_liked)} />
-                        <span>{post.likes_count ?? 0}</span>
+                        {(post.likes_count ?? 0) > 0 && <span>{post.likes_count}</span>}
                     </button>
 
                     <Link

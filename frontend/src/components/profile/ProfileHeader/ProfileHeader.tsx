@@ -37,10 +37,10 @@ const ProfileHeader: FC<ProfileHeaderProps> = ({
 
             <div className={styles.counters}>
                 <button type="button" className={styles.counter} onClick={onShowFollowers}>
-                    <strong>{profile.followersCount}</strong>подписчиков
+                    <strong>{profile.followersCount}</strong> подписчиков
                 </button>
                 <button type="button" className={styles.counter} onClick={onShowFollowing}>
-                    <strong>{profile.followingCount}</strong>подписок
+                    <strong>{profile.followingCount}</strong> подписок
                 </button>
             </div>
         </div>

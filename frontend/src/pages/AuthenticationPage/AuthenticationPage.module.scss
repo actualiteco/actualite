@@ -20,8 +20,10 @@
     padding-bottom: 9px;
     margin-bottom: 40px;
     border-bottom: 1px solid var(--border-color);
-    font-size: 12px;
-    text-transform: uppercase;
+    font-family: var(--font-serif);
+    font-size: 20px;
+    letter-spacing: -0.02em;
+    color: var(--text-primary);
 }
 
 .title {

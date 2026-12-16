@@ -15,8 +15,10 @@
 }
 
 .name {
-  font-size: 24px;
+  font-family: var(--font-serif);
+  font-size: 26px;
   font-weight: 400;
+  line-height: 1.1;
   letter-spacing: -0.02em;
   overflow-wrap: anywhere;
 }
@@ -66,7 +68,6 @@
 }
 
 .counter strong {
-  margin-right: 4px;
   color: var(--text-primary);
   font-weight: 400;
   font-size: 14px;
