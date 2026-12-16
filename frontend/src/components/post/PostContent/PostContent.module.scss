@@ -1,0 +1,49 @@
+.content {
+    display: block;
+    color: var(--text-primary);
+    font-size: 15px;
+    line-height: 1.5;
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+    transition: text-decoration-color var(--dur-fast) ease;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+
+    &:hover {
+        text-decoration-color: var(--text-secondary);
+    }
+}
+
+.article {
+    font-family: var(--font-serif);
+    font-size: 24px;
+    line-height: 1.36;
+    letter-spacing: -0.005em;
+
+    @media (max-width: 480px) {
+        font-size: 20px;
+    }
+}
+
+.hashtag {
+    color: var(--accent-ink);
+    text-decoration: none;
+    transition: color var(--dur-fast) ease;
+
+    &:hover {
+        color: var(--accent-ink);
+        text-decoration: underline;
+        text-decoration-thickness: 1px;
+        text-underline-offset: 3px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .content,
+    .hashtag {
+        transition: none;
+    }
+}

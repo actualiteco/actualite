@@ -2,14 +2,14 @@ import React, { FC, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import PostActionsMenu from '@components/post/PostActionsMenu/PostActionsMenu';
+import PostContent from '@components/post/PostContent/PostContent';
 import Avatar from '@components/shared/Avatar/Avatar';
-import HighlightText from '@components/shared/HighlightText/HighlightText';
 import Icon from '@components/shared/Icon/Icon';
 import Lightbox from '@components/shared/Lightbox/Lightbox';
 import Tooltip from '@components/shared/Tooltip/Tooltip';
 import { PostService } from '@services/PostService';
 import { useAuthStore } from '@stores/useAuthStore';
-import { getHashtagSearchPath, getPostPath, getProfilePath } from '@router/paths';
+import { getPostPath, getProfilePath } from '@router/paths';
 import type { Post } from '@models/api.types';
 import { getApiErrorMessage } from '@utils/error.utils';
 import { formatFullDate, formatRelativeTime } from '@utils/time.utils';
@@ -146,9 +146,16 @@ const PostCard: FC<PostCardProps> = ({
                             )}
                             {post.username && <span className={styles.meta}>@{post.username}</span>}
                             <Tooltip content={formatFullDate(post.created_at)}>
-                                <time className={styles.meta} dateTime={post.created_at}>
-                                    {formatRelativeTime(post.created_at ?? '')}
-                                </time>
+                                <Link
+                                    to={getPostPath(postId)}
+                                    className={`${styles.meta} ${styles.timeLink}`}
+                                    aria-label="Открыть пост"
+                                    viewTransition
+                                >
+                                    <time dateTime={post.created_at}>
+                                        {formatRelativeTime(post.created_at ?? '')}
+                                    </time>
+                                </Link>
                             </Tooltip>
                         </div>
                         <PostActionsMenu
@@ -170,9 +177,12 @@ const PostCard: FC<PostCardProps> = ({
                         </Link>
                     )}
 
-                    <Link to={getPostPath(postId)} className={styles.content} viewTransition>
-                        <HighlightText text={post.content ?? ''} query={highlight} />
-                    </Link>
+                    <PostContent
+                        content={post.content ?? ''}
+                        postPath={getPostPath(postId)}
+                        variant={variant}
+                        highlight={highlight}
+                    />
 
                     {post.image_url && !isImageFailed && (
                         <button
@@ -207,20 +217,6 @@ const PostCard: FC<PostCardProps> = ({
                         <div className={styles.imageError} role="img" aria-label="Изображение недоступно">
                             <Icon name="image" size={16} />
                             <span>Изображение недоступно</span>
-                        </div>
-                    )}
-
-                    {post.tags && post.tags.length > 0 && (
-                        <div className={styles.tags}>
-                            {post.tags.map((tag) => (
-                                <Link
-                                    key={tag}
-                                    to={getHashtagSearchPath(tag)}
-                                    className={styles.tag}
-                                >
-                                    #{tag}
-                                </Link>
-                            ))}
                         </div>
                     )}
 
