@@ -12,6 +12,7 @@ import styles from './PostComposer.module.scss';
 
 export const POST_MAX_LENGTH = 280;
 const POST_IMAGE_MAX_BYTES = 5 * MB;
+const COUNTER_THRESHOLD = POST_MAX_LENGTH - 20;
 
 interface PostComposerProps {
     placeholder: string;
@@ -36,6 +37,17 @@ const PostComposer: FC<PostComposerProps> = ({
     const [imageError, setImageError] = useState<string | null>(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const fileInput = useRef<HTMLInputElement>(null);
+    const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+    // Поле растёт вместе с текстом, а не скроллится в окошке фиксированной высоты
+    useEffect(() => {
+        const element = textareaRef.current;
+        if (!element) {
+            return;
+        }
+        element.style.height = 'auto';
+        element.style.height = `${Math.min(element.scrollHeight, 200)}px`;
+    }, [text]);
 
     useEffect(() => {
         if (!image) {
@@ -118,6 +130,7 @@ const PostComposer: FC<PostComposerProps> = ({
             <Avatar url={avatarUrl} name={displayName ?? username} />
             <form className={styles.form} onSubmit={handleSubmit}>
                 <textarea
+                    ref={textareaRef}
                     className={styles.textarea}
                     value={text}
                     onChange={(event) => setText(event.target.value)}
@@ -160,8 +173,8 @@ const PostComposer: FC<PostComposerProps> = ({
                         </Button>
                         <span
                             className={`${styles.counter} ${
-                                length > POST_MAX_LENGTH ? styles.counterOver : ''
-                            }`}
+                                length >= COUNTER_THRESHOLD ? '' : styles.counterHidden
+                            } ${length > POST_MAX_LENGTH ? styles.counterOver : ''}`}
                         >
                             {length}/{POST_MAX_LENGTH}
                         </span>

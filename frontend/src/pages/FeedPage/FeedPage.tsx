@@ -2,6 +2,7 @@ import React from 'react';
 import AppLayout from '@components/layout/AppLayout/AppLayout';
 import PostComposer from '@components/post/PostComposer/PostComposer';
 import PostList from '@components/post/PostList/PostList';
+import { useDocumentTitle } from '@hooks/useDocumentTitle';
 import { usePaginatedPosts } from '@hooks/usePaginatedPosts';
 import { PostService } from '@services/PostService';
 import { useAuthStore } from '@stores/useAuthStore';
@@ -9,6 +10,8 @@ import { useAuthStore } from '@stores/useAuthStore';
 const FeedPage = () => {
     const userId = useAuthStore((state) => state.userId);
     const feed = usePaginatedPosts(PostService.getFeed, undefined);
+
+    useDocumentTitle('Главная');
 
     return (
         <AppLayout title="Главная">

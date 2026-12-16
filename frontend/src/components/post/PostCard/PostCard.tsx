@@ -30,6 +30,7 @@ const PostCard: FC<PostCardProps> = ({
 }) => {
     const [isLikeBusy, setIsLikeBusy] = useState(false);
     const [isDeleting, setIsDeleting] = useState(false);
+    const [isImageLoaded, setIsImageLoaded] = useState(false);
 
     const authUserId = useAuthStore((state) => state.userId);
     const authAvatarUrl = useAuthStore((state) => state.avatarUrl);
@@ -127,7 +128,19 @@ const PostCard: FC<PostCardProps> = ({
                 </Link>
 
                 {post.image_url && (
-                    <img className={styles.image} src={post.image_url} alt="Изображение к посту" />
+                    <img
+                        className={`${styles.image} ${isImageLoaded ? styles.imageLoaded : ''}`}
+                        src={post.image_url}
+                        alt="Изображение к посту"
+                        loading="lazy"
+                        onLoad={() => setIsImageLoaded(true)}
+                        ref={(element) => {
+                            // Кэшированные картинки могут не дать событие load
+                            if (element?.complete) {
+                                setIsImageLoaded(true);
+                            }
+                        }}
+                    />
                 )}
 
                 {post.tags && post.tags.length > 0 && (
@@ -163,7 +176,7 @@ const PostCard: FC<PostCardProps> = ({
                         aria-label="Комментарии"
                     >
                         <Icon name="comment" size={16} />
-                        <span>Ответы</span>
+                        <span>Комментарии</span>
                     </Link>
 
                 </div>

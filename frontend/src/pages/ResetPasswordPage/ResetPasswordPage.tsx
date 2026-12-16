@@ -4,6 +4,7 @@ import ForgotPasswordForm from '@components/auth/ForgotPasswordForm';
 import ResetPasswordForm from '@components/auth/ResetPasswordForm';
 import Button from '@components/shared/Button/Button';
 import Icon from '@components/shared/Icon/Icon';
+import { useDocumentTitle } from '@hooks/useDocumentTitle';
 import { useAuthStore } from '@stores/useAuthStore';
 import { RoutePath } from '@router/paths';
 import styles from './ResetPasswordPage.module.scss';
@@ -17,6 +18,8 @@ const ResetPasswordPage = () => {
 
     const isAuth = useAuthStore((state) => state.isAuth);
     const [status, setStatus] = useState<ResetStatus>('form');
+
+    useDocumentTitle('Сброс пароля');
 
     const renderContent = () => {
         if (status === 'success') {

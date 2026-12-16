@@ -13,6 +13,7 @@ import ProfileHeader from '@components/profile/ProfileHeader/ProfileHeader';
 import ProfileSkeleton from '@components/profile/ProfileSkeleton/ProfileSkeleton';
 
 import { usePaginatedPosts } from '@hooks/usePaginatedPosts';
+import { useDocumentTitle } from '@hooks/useDocumentTitle';
 import { PostService } from '@services/PostService';
 import { ProfileService } from '@services/ProfileService';
 
@@ -38,6 +39,8 @@ const ProfilePage = () => {
     const reset = useProfileStore((state) => state.reset);
 
     const isOwn = !id || id === userId;
+
+    useDocumentTitle(profile?.username ? `@${profile.username}` : 'Профиль');
 
     const [reloadKey, setReloadKey] = useState(0);
     const [isEditing, setIsEditing] = useState(false);

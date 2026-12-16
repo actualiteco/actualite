@@ -1,4 +1,5 @@
 import HTMLWebpackPlugin from 'html-webpack-plugin';
+import CopyPlugin from 'copy-webpack-plugin';
 import webpack from 'webpack';
 import MiniCssExtractPlugin from 'mini-css-extract-plugin';
 import { BuildOptions } from './types/config';
@@ -7,6 +8,16 @@ export function buildPlugins({ paths, apiUrl }: BuildOptions): webpack.WebpackPl
     return [
         new HTMLWebpackPlugin({
             template: paths.html,
+        }),
+        // Статика из public/ (favicon и т.п.); index.html — шаблон, его не копируем
+        new CopyPlugin({
+            patterns: [
+                {
+                    from: paths.public,
+                    to: '.',
+                    globOptions: { ignore: ['**/index.html'] },
+                },
+            ],
         }),
         new webpack.ProgressPlugin(),
         new MiniCssExtractPlugin({

@@ -5,6 +5,7 @@ import PostSearchResults from '@components/search/PostSearchResults/PostSearchRe
 import UserSearchList from '@components/search/UserSearchList/UserSearchList';
 import TextField from '@components/shared/TextField/TextField';
 import { useDebouncedValue } from '@hooks/useDebouncedValue';
+import { useDocumentTitle } from '@hooks/useDocumentTitle';
 import { useUserSearch } from '@hooks/useUserSearch';
 import { SearchService } from '@services/SearchService';
 import { useAuthStore } from '@stores/useAuthStore';
@@ -58,6 +59,8 @@ const SearchPage = () => {
     const location = useLocation();
     const navigationType = useNavigationType();
     const currentUserId = useAuthStore((state) => state.userId);
+
+    useDocumentTitle('Поиск');
 
     const tab = getTab(searchParams.get(TAB_PARAM));
     const userQuery = searchParams.get(USERS_PARAM)?.trim() ?? '';
@@ -391,6 +394,7 @@ const SearchPage = () => {
                     error={activeError ?? undefined}
                     touched={Boolean(activeError)}
                     autoComplete="off"
+                    autoFocus
                 />
             </form>
 

@@ -8,7 +8,6 @@
     "start": "webpack serve --env port=3000",
     "build:prod": "ts-node --project tsconfig.webpack.json node_modules/webpack-cli/bin/cli.js --env mode=production",
     "typecheck": "tsc --noEmit",
-    
     "generate-api": "swagger-typescript-api generate -p ../backend/docs/swagger.json -o ./src/generated -n api.ts --axios --modular"
   },
   "keywords": [],
@@ -21,6 +20,7 @@
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
     "@types/webpack-dev-server": "^4.7.1",
+    "copy-webpack-plugin": "^14.0.0",
     "css-loader": "^7.1.4",
     "file-loader": "^6.2.0",
     "html-webpack-plugin": "^5.6.6",

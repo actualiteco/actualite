@@ -3,6 +3,24 @@
   gap: 12px;
   padding: 14px 0;
   border-bottom: 1px solid var(--border-color);
+  border-radius: 2px;
+  transition: background-color 160ms ease;
+  animation: cardIn 200ms ease both;
+
+  &:hover {
+    background: var(--bg-hover);
+  }
+}
+
+@keyframes cardIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 .body {
@@ -79,6 +97,12 @@
   max-height: 420px;
   border: 1px solid var(--border-color);
   object-fit: contain;
+  opacity: 0;
+  transition: opacity 240ms ease;
+}
+
+.imageLoaded {
+  opacity: 1;
 }
 
 .tags {
@@ -128,6 +152,7 @@
   font-size: 13px;
   text-decoration: none;
   cursor: pointer;
+  transition: color 160ms ease;
 
   &:hover:not(:disabled) {
     color: var(--text-primary);
@@ -145,9 +170,37 @@
   &:hover:not(:disabled) {
     color: var(--error);
   }
+
+  svg {
+    animation: heartPop 300ms ease;
+  }
+}
+
+@keyframes heartPop {
+  0% {
+    transform: scale(1);
+  }
+  35% {
+    transform: scale(1.35);
+  }
+  100% {
+    transform: scale(1);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .card {
+    animation: none;
+  }
+
+  .liked svg {
+    animation: none;
+  }
+
+  .image {
+    transition: none;
+  }
+
   .tag {
     transition: none;
   }

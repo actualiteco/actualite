@@ -9,6 +9,7 @@ import PostListSkeleton from '@components/post/PostList/PostListSkeleton';
 import Button from '@components/shared/Button/Button';
 import EmptyState from '@components/shared/EmptyState/EmptyState';
 import { usePaginatedPosts } from '@hooks/usePaginatedPosts';
+import { useDocumentTitle } from '@hooks/useDocumentTitle';
 import { PostService } from '@services/PostService';
 import { RoutePath, getPostPath } from '@router/paths';
 import { useAuthStore } from '@stores/useAuthStore';
@@ -25,6 +26,8 @@ const PostDetailPage = () => {
     const [post, setPost] = useState<Post | null>(null);
     const [status, setStatus] = useState<Status>('loading');
     const [reloadKey, setReloadKey] = useState(0);
+
+    useDocumentTitle(post ? (post.parent_id ? 'Комментарий' : 'Пост') : null);
 
     useEffect(() => {
         if (!id) {

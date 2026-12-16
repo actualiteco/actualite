@@ -1,11 +1,14 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import Button from '@components/shared/Button/Button';
+import { useDocumentTitle } from '@hooks/useDocumentTitle';
 import { RoutePath } from '@router/paths';
 import styles from './NotFoundPage.module.scss';
 
 const NotFoundPage = () => {
     const navigate = useNavigate();
+
+    useDocumentTitle('Страница не найдена');
 
     return (
         <div className={styles.container}>

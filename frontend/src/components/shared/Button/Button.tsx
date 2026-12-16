@@ -24,9 +24,11 @@ const Button: FC<ButtonProps> = ({
                 fullWidth ? styles.fullWidth : ''
             } ${className}`}
             disabled={disabled || isLoading}
+            aria-busy={isLoading}
             {...props}
         >
-            {isLoading ? 'Загрузка…' : children}
+            {isLoading && <span className={styles.spinner} aria-hidden="true" />}
+            {children}
         </button>
     );
 };

@@ -5,6 +5,7 @@ import SigninForm from '@components/auth/SigninForm';
 import Button from '@components/shared/Button/Button';
 import Icon from '@components/shared/Icon/Icon';
 import { useEmailConfirmationCooldown } from '@hooks/useEmailConfirmationCooldown';
+import { useDocumentTitle } from '@hooks/useDocumentTitle';
 import { ApiErrorCode } from '@models/apiErrorCodes';
 import { useAuthStore } from '@stores/useAuthStore';
 import { RoutePath } from '@router/paths';
@@ -29,6 +30,8 @@ const ConfirmEmailPage = () => {
     );
     const logout = useAuthStore((state) => state.logout);
     const { secondsLeft, isCoolingDown } = useEmailConfirmationCooldown();
+
+    useDocumentTitle('Подтверждение почты');
 
     const [status, setStatus] = useState<ConfirmStatus>('idle');
     const [attempt, setAttempt] = useState(0);
