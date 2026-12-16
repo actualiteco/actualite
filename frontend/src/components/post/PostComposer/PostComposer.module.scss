@@ -69,10 +69,6 @@
     color: var(--text-tertiary);
   }
 
-  .counterHidden {
-    visibility: visible;
-  }
-
   .counterOver {
     color: var(--error);
   }
@@ -167,11 +163,14 @@
   font-size: 13px;
   font-variant-numeric: tabular-nums;
   color: var(--text-secondary);
-  transition: color var(--dur-fast) ease;
+  transition:
+    opacity var(--dur-fast) ease,
+    color var(--dur-fast) ease;
 }
 
 .counterHidden {
   visibility: hidden;
+  opacity: 0;
 }
 
 .counterOver {
