@@ -2,7 +2,7 @@
   display: flex;
   gap: 18px;
   padding-bottom: 16px;
-  border-bottom: 0.2px solid var(--border-color);
+  border-bottom: 1px solid var(--border-color);
 
   @media (max-width: 480px) {
     flex-direction: column;
@@ -15,15 +15,17 @@
 }
 
 .name {
-  font-size: 24px;
+  font-family: var(--font-serif);
+  font-size: 26px;
   font-weight: 400;
+  line-height: 1.1;
   letter-spacing: -0.02em;
   overflow-wrap: anywhere;
 }
 
 .username {
   margin-top: 2px;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--text-secondary);
 }
 
@@ -37,7 +39,7 @@
 
 .email {
   margin-top: 8px;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--text-secondary);
   overflow-wrap: anywhere;
 }
@@ -46,7 +48,7 @@
   display: flex;
   gap: 18px;
   margin-top: 12px;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--text-secondary);
 }
 
@@ -66,7 +68,6 @@
 }
 
 .counter strong {
-  margin-right: 4px;
   color: var(--text-primary);
   font-weight: 400;
   font-size: 14px;

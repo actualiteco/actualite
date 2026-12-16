@@ -19,9 +19,11 @@
 .brand {
     padding-bottom: 9px;
     margin-bottom: 40px;
-    border-bottom: 0.2px solid var(--border-color);
-    font-size: 10px;
-    text-transform: uppercase;
+    border-bottom: 1px solid var(--border-color);
+    font-family: var(--font-serif);
+    font-size: 20px;
+    letter-spacing: -0.02em;
+    color: var(--text-primary);
 }
 
 .title {
@@ -35,7 +37,7 @@
 }
 
 .subtitle {
-    font-size: 12px;
+    font-size: 14px;
     line-height: 1.4;
     color: var(--text-secondary);
     max-width: 320px;

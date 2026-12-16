@@ -2,7 +2,19 @@
   display: flex;
   gap: 12px;
   padding: 14px 0;
-  border-bottom: 0.2px solid var(--border-color);
+  border-bottom: 1px solid var(--border-color);
+  animation: cardIn 200ms ease both;
+}
+
+@keyframes cardIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 .body {
@@ -28,12 +40,12 @@
   flex-wrap: wrap;
   align-items: baseline;
   gap: 4px 8px;
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .author {
   color: var(--text-primary);
-  font-size: 13px;
+  font-size: 14px;
   text-decoration: none;
 
   &:hover {
@@ -51,7 +63,7 @@
   align-self: flex-start;
   gap: 4px;
   max-width: 100%;
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.02em;
   color: var(--text-secondary);
   text-decoration: none;
@@ -65,11 +77,19 @@
 .content {
   display: block;
   color: var(--text-primary);
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.45;
-  text-decoration: none;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  transition: text-decoration-color 160ms ease;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+
+  &:hover {
+    text-decoration-color: var(--text-secondary);
+  }
 }
 
 .image {
@@ -77,8 +97,26 @@
   max-width: 100%;
   align-self: flex-start;
   max-height: 420px;
-  border: 0.2px solid var(--border-color);
+  border: 1px solid var(--border-color);
   object-fit: contain;
+  opacity: 0;
+  transition: opacity 240ms ease;
+}
+
+.imageLoaded {
+  opacity: 1;
+}
+
+.imageError {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  align-self: flex-start;
+  max-width: 100%;
+  padding: 10px 14px;
+  border: 1px solid var(--border-color);
+  color: var(--text-secondary);
+  font-size: 13px;
 }
 
 .tags {
@@ -92,10 +130,10 @@
 .tag {
   max-width: 100%;
   padding: 2px 6px;
-  border: 0.2px solid var(--border-color);
+  border: 1px solid var(--border-color);
   color: var(--text-secondary);
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.4;
   text-decoration: none;
   overflow-wrap: anywhere;
@@ -125,9 +163,10 @@
   background: none;
   border: none;
   color: var(--text-secondary);
-  font-size: 12px;
+  font-size: 13px;
   text-decoration: none;
   cursor: pointer;
+  transition: color 160ms ease;
 
   &:hover:not(:disabled) {
     color: var(--text-primary);
@@ -147,7 +186,39 @@
   }
 }
 
+.pop svg {
+  animation: heartPop 300ms ease;
+}
+
+@keyframes heartPop {
+  0% {
+    transform: scale(1);
+  }
+  35% {
+    transform: scale(1.35);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .card {
+    animation: none;
+  }
+
+  .pop svg {
+    animation: none;
+  }
+
+  .image {
+    transition: none;
+  }
+
+  .content {
+    transition: none;
+  }
+
   .tag {
     transition: none;
   }

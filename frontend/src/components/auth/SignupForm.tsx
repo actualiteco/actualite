@@ -81,9 +81,10 @@ const SignupForm = () => {
             <p className={styles.subtitle}>Продолжайте делиться мыслями</p>
 
             <TextField
+                label="Никнейм"
+                hint="4–15 символов"
                 name="username"
                 type="text"
-                placeholder="Имя пользователя"
                 autoComplete="username"
                 value={formik.values.username}
                 onChange={formik.handleChange}
@@ -93,9 +94,9 @@ const SignupForm = () => {
             />
 
             <TextField
+                label="Email"
                 name="email"
                 type="email"
-                placeholder="Email"
                 autoComplete="email"
                 value={formik.values.email}
                 onChange={formik.handleChange}
@@ -105,9 +106,10 @@ const SignupForm = () => {
             />
 
             <TextField
+                label="Пароль"
+                hint="8–64 символа"
                 name="password"
                 type="password"
-                placeholder="Пароль"
                 autoComplete="new-password"
                 value={formik.values.password}
                 onChange={formik.handleChange}

@@ -6,6 +6,7 @@ import { useAuthStore } from '@stores/useAuthStore';
 import EmailVerificationBanner from '@components/auth/EmailVerificationBanner/EmailVerificationBanner';
 import { useNotificationStore } from '@stores/useNotificationStore';
 import Icon from '@components/shared/Icon/Icon';
+import ThemeToggle from '@components/shared/ThemeToggle/ThemeToggle';
 import { RoutePath } from '@router/paths';
 import styles from './AppLayout.module.scss';
 
@@ -47,11 +48,11 @@ const AppLayout: FC<AppLayoutProps> = ({ title, showBack = false, children }) =>
                 <nav className={styles.nav}>
                     <NavLink to={RoutePath.feed} end className={navClass}>
                         <span className={styles.navIcon}><Icon name="home" size={16} /></span>
-                        <span>Главная</span>
+                        <span className={styles.navLabel}>Главная</span>
                     </NavLink>
                     <NavLink to={RoutePath.search} end className={navClass}>
                         <span className={styles.navIcon}><Icon name="search" size={16} /></span>
-                        <span>Поиск</span>
+                        <span className={styles.navLabel}>Поиск</span>
                     </NavLink>
                     <NavLink to={RoutePath.notifications} end className={navClass}>
                         <span className={styles.navIcon}>
@@ -62,17 +63,18 @@ const AppLayout: FC<AppLayoutProps> = ({ title, showBack = false, children }) =>
                                 </span>
                             )}
                         </span>
-                        <span>Уведомления</span>
+                        <span className={styles.navLabel}>Уведомления</span>
                     </NavLink>
                     <NavLink to={RoutePath.profile} end className={navClass}>
                         <span className={styles.navIcon}><Icon name="user" size={16} /></span>
-                        <span>Мой профиль</span>
+                        <span className={styles.navLabel}>Мой профиль</span>
                     </NavLink>
                 </nav>
                 <div className={styles.sidebarBottom}>
+                    <ThemeToggle variant="inline" />
                     <button type="button" className={styles.navItem} onClick={handleLogout}>
                         <span className={styles.navIcon}><Icon name="logout" size={16} /></span>
-                        <span>Выйти</span>
+                        <span className={styles.navLabel}>Выйти</span>
                     </button>
                 </div>
             </aside>

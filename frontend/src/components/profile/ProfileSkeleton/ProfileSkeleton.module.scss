@@ -3,7 +3,7 @@
   align-items: flex-start;
   gap: 28px;
   padding: 8px 0 28px;
-  border-bottom: 0.2px solid var(--border-color);
+  border-bottom: 1px solid var(--border-color);
 
   @media (max-width: 560px) {
     flex-direction: column;
@@ -18,8 +18,8 @@
 
 .avatar {
   flex-shrink: 0;
-  width: 117px;
-  height: 117px;
+  width: 96px;
+  height: 96px;
 }
 
 .lines {
@@ -33,22 +33,22 @@
 
 .name {
   width: 50%;
-  height: 36px;
+  height: 30px;
 }
 
 .username {
   width: 28%;
-  height: 12px;
+  height: 14px;
 }
 
 .status {
   width: 75%;
-  height: 16px;
+  height: 18px;
 }
 
 .stats {
   width: 38%;
-  height: 34px;
+  height: 20px;
   margin-top: 6px;
 }
 

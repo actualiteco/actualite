@@ -1,6 +1,6 @@
 .status {
   padding: 16px 0;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--text-secondary);
   text-align: center;
 }
@@ -13,9 +13,15 @@
   margin: 0;
   padding: 28px 0;
   color: var(--text-secondary);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.4;
   text-align: center;
+}
+
+.emptyAction {
+  display: flex;
+  justify-content: center;
+  margin-top: 16px;
 }
 
 .more {
@@ -26,4 +32,60 @@
 
 .sentinel {
   height: 1px;
+}
+
+.skeletonList {
+  display: flex;
+  flex-direction: column;
+}
+
+.skeletonItem {
+  display: flex;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.skeletonAvatar {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  background: var(--bg-tertiary);
+  animation: pulse 1.4s ease-in-out infinite;
+}
+
+.skeletonLines {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 6px;
+}
+
+.skeletonLine {
+  height: 10px;
+  background: var(--bg-tertiary);
+  animation: pulse 1.4s ease-in-out infinite;
+}
+
+.skeletonLineShort {
+  width: 62%;
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeletonAvatar,
+  .skeletonLine {
+    animation: none;
+  }
 }

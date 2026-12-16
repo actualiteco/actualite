@@ -64,9 +64,10 @@ const ResetPasswordForm = ({ token, onSuccess, onInvalidToken }: ResetPasswordFo
             <p className={styles.subtitle}>Придумайте пароль, которым будете входить в аккаунт</p>
 
             <TextField
+                label="Новый пароль"
+                hint="8–64 символа"
                 name="password"
                 type="password"
-                placeholder="Новый пароль"
                 autoComplete="new-password"
                 autoFocus
                 value={formik.values.password}
@@ -77,9 +78,9 @@ const ResetPasswordForm = ({ token, onSuccess, onInvalidToken }: ResetPasswordFo
             />
 
             <TextField
+                label="Повторите пароль"
                 name="repeatPassword"
                 type="password"
-                placeholder="Повторите пароль"
                 autoComplete="new-password"
                 value={formik.values.repeatPassword}
                 onChange={formik.handleChange}

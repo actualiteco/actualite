@@ -236,8 +236,8 @@ const ProfileEditModal: FC<ProfileEditModalProps> = ({
                     </div>
 
                     <TextField
+                        label="Имя"
                         name="displayName"
-                        placeholder="Имя"
                         autoComplete="name"
                         value={formik.values.displayName}
                         onChange={formik.handleChange}
@@ -247,8 +247,8 @@ const ProfileEditModal: FC<ProfileEditModalProps> = ({
                     />
 
                     <TextField
+                        label="Никнейм"
                         name="username"
-                        placeholder="Никнейм"
                         autoComplete="username"
                         value={formik.values.username}
                         onChange={formik.handleChange}
@@ -258,8 +258,8 @@ const ProfileEditModal: FC<ProfileEditModalProps> = ({
                     />
 
                     <TextField
+                        label="Статус"
                         name="status"
-                        placeholder="Статус"
                         textarea
                         rows={3}
                         value={formik.values.status}

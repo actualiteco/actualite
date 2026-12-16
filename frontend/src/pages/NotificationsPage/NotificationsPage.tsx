@@ -3,12 +3,15 @@ import AppLayout from '@components/layout/AppLayout/AppLayout';
 import NotificationList from '@components/notification/NotificationList/NotificationList';
 import Button from '@components/shared/Button/Button';
 import { useNotifications } from '@hooks/useNotifications';
+import { useDocumentTitle } from '@hooks/useDocumentTitle';
 import { useNotificationStore } from '@stores/useNotificationStore';
 import styles from './NotificationsPage.module.scss';
 
 const NotificationsPage = () => {
     const { notifications, isLoading, error, hasMore, loadedOnce, loadMore } = useNotifications();
     const markAllRead = useNotificationStore((state) => state.markAllRead);
+
+    useDocumentTitle('Уведомления');
     const [unreadIds, setUnreadIds] = useState<ReadonlySet<string>>(() => new Set());
     const [isReadMarked, setIsReadMarked] = useState(false);
     const [isReadFailed, setIsReadFailed] = useState(false);

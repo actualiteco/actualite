@@ -1,7 +1,8 @@
-import React, { FC, useEffect, useRef } from 'react';
+import React, { FC, ReactNode, useEffect, useRef } from 'react';
 import Button from '@components/shared/Button/Button';
 import EmptyState from '@components/shared/EmptyState/EmptyState';
 import PostCard from '@components/post/PostCard/PostCard';
+import PostListSkeleton from './PostListSkeleton';
 import type { Post } from '@models/api.types';
 import styles from './PostList.module.scss';
 
@@ -15,6 +16,7 @@ interface PostListProps {
     mode?: 'infinite' | 'button';
     emptyTitle: string;
     emptyText?: string;
+    emptyAction?: ReactNode;
     compactEmpty?: boolean;
     showParentLink?: boolean;
     onLoadMore: () => void;
@@ -71,6 +73,7 @@ const PostList: FC<PostListProps> = ({
     mode = 'infinite',
     emptyTitle,
     emptyText,
+    emptyAction,
     compactEmpty = false,
     showParentLink = false,
     onLoadMore,
@@ -93,17 +96,7 @@ const PostList: FC<PostListProps> = ({
                 />
             ))}
 
-            {isInitialLoading && (
-                <div
-                    className={styles.skeletonList}
-                    role="status"
-                    aria-label="Загрузка публикаций"
-                >
-                    <div className={styles.skeletonItem} />
-                    <div className={styles.skeletonItem} />
-                    <div className={styles.skeletonItem} />
-                </div>
-            )}
+            {isInitialLoading && <PostListSkeleton />}
 
             {isEmpty &&
                 (compactEmpty ? (
@@ -111,6 +104,7 @@ const PostList: FC<PostListProps> = ({
                 ) : (
                     <EmptyState title={emptyTitle}>
                         {emptyText && <p>{emptyText}</p>}
+                        {emptyAction && <div className={styles.emptyAction}>{emptyAction}</div>}
                     </EmptyState>
                 ))}
 
