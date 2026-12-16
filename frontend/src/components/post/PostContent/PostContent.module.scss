@@ -3,18 +3,9 @@
     color: var(--text-primary);
     font-size: 15px;
     line-height: 1.5;
-    text-decoration: underline;
-    text-decoration-color: transparent;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 4px;
-    transition: text-decoration-color var(--dur-fast) ease;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
     cursor: pointer;
-
-    &:hover {
-        text-decoration-color: var(--text-secondary);
-    }
 }
 
 .article {
@@ -34,7 +25,6 @@
     transition: color var(--dur-fast) ease;
 
     &:hover {
-        color: var(--accent-ink);
         text-decoration: underline;
         text-decoration-thickness: 1px;
         text-underline-offset: 3px;
@@ -42,7 +32,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .content,
     .hashtag {
         transition: none;
     }
