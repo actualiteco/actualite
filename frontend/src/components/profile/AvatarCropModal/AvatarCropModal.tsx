@@ -90,7 +90,7 @@ const CropperBody: FC<Omit<AvatarCropModalProps, 'file'> & { file: File }> = ({
     if (loadFailed) {
         return (
             <div className={styles.body}>
-                <h2 className={styles.title}>Аватар</h2>
+                <h2 id="avatar-crop-title" className={styles.title}>Аватар</h2>
                 <p className={styles.note}>Не удалось открыть изображение</p>
                 <div className={styles.actions}>
                     <Button variant="outlined" onClick={onCancel} disabled={isSaving}>
@@ -103,7 +103,7 @@ const CropperBody: FC<Omit<AvatarCropModalProps, 'file'> & { file: File }> = ({
 
     return (
         <div className={styles.body}>
-            <h2 className={styles.title}>Аватар</h2>
+            <h2 id="avatar-crop-title" className={styles.title}>Аватар</h2>
             <p className={styles.hint}>Перетащите рамку или потяните за её углы</p>
 
             <div className={styles.cropArea}>
@@ -146,7 +146,7 @@ const CropperBody: FC<Omit<AvatarCropModalProps, 'file'> & { file: File }> = ({
 };
 
 const AvatarCropModal: FC<AvatarCropModalProps> = ({ file, isSaving, onCancel, onConfirm }) => (
-    <Modal open={file !== null} onClose={onCancel}>
+    <Modal open={file !== null} onClose={onCancel} labelledBy="avatar-crop-title">
         {file && (
             <CropperBody
                 file={file}

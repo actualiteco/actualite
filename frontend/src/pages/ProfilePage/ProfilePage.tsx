@@ -30,6 +30,7 @@ const ProfilePage = () => {
 
     const userId = useAuthStore((state) => state.userId);
     const email = useAuthStore((state) => state.email);
+    const logout = useAuthStore((state) => state.logout);
 
     const profile = useProfileStore((state) => state.profile);
     const status = useProfileStore((state) => state.status);
@@ -97,8 +98,17 @@ const ProfilePage = () => {
         setReloadKey((key) => key + 1);
     };
 
+    const handleLogout = () => {
+        logout();
+        toast.info('Вы вышли из аккаунта');
+    };
+
     return (
-        <AppLayout title="Профиль" showBack={Boolean(id) && !isOwn}>
+        <AppLayout
+            title="Профиль"
+            meta={profile?.username ? `@${profile.username}` : undefined}
+            showBack={Boolean(id) && !isOwn}
+        >
             {(status === 'idle' || status === 'loading') && (
                 <ProfileSkeleton />
             )}
@@ -121,6 +131,7 @@ const ProfilePage = () => {
                         onToggleFollow={handleToggleFollow}
                         onShowFollowers={() => setFollowList('followers')}
                         onShowFollowing={() => setFollowList('following')}
+                        onLogout={isOwn ? handleLogout : undefined}
                     />
 
                     <PostList
@@ -139,6 +150,7 @@ const ProfilePage = () => {
                             ) : undefined
                         }
                         showParentLink
+                        groupByDay
                         onLoadMore={posts.loadMore}
                         onPostChange={posts.update}
                         onPostDeleted={posts.remove}

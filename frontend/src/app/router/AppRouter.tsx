@@ -1,6 +1,7 @@
 import { ReactNode, Suspense } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import NotFoundPageAsync from '@pages/NotFoundPage/NotFoundPage.async';
+import ComposeModal from '@components/post/ComposeModal/ComposeModal';
 import { useAuthStore } from '@stores/useAuthStore';
 import { AppRouteConfig, routeConfig } from './routeConfig';
 import { RoutePath } from './paths';
@@ -34,6 +35,7 @@ const AppRouter = () => {
                     <Route path="*" element={<NotFoundPageAsync />} />
                 </Routes>
             </Suspense>
+            <ComposeModal />
         </BrowserRouter>
     );
 };

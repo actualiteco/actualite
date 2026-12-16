@@ -49,7 +49,7 @@ const ForgotPasswordForm = () => {
     if (sentTo) {
         return (
             <div className={styles.form} role="status" aria-live="polite">
-                <h1 className={styles.title}>Проверьте почту</h1>
+                <h1 id="auth-modal-title" className={styles.title}>Проверьте почту</h1>
                 <p className={styles.subtitle}>
                     Если для {sentTo} есть аккаунт с подтверждённой почтой, мы отправили письмо со
                     ссылкой для смены пароля.
@@ -66,7 +66,7 @@ const ForgotPasswordForm = () => {
 
     return (
         <form onSubmit={formik.handleSubmit} className={styles.form} noValidate>
-            <h1 className={styles.title}>Восстановление пароля</h1>
+            <h1 id="auth-modal-title" className={styles.title}>Восстановление пароля</h1>
             <p className={styles.subtitle}>
                 Укажите email аккаунта — отправим ссылку для смены пароля
             </p>

@@ -1,47 +1,3 @@
-.tabs {
-    display: flex;
-    gap: 22px;
-    margin-bottom: 14px;
-    overflow-x: auto;
-    border-bottom: 1px solid var(--border-color);
-    scrollbar-width: none;
-
-    &::-webkit-scrollbar {
-        display: none;
-    }
-}
-
-.tab {
-    padding: 8px 0 10px;
-    border: none;
-    border-bottom: 2px solid transparent;
-    background: transparent;
-    color: var(--text-secondary);
-    font-family: var(--font-mono);
-    font-size: 12px;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    white-space: nowrap;
-    cursor: pointer;
-    transition:
-        color 160ms ease,
-        border-color 160ms ease;
-
-    &:hover {
-        color: var(--text-primary);
-    }
-
-    &:focus-visible {
-        outline: 1px solid var(--input-border-focus);
-        outline-offset: 2px;
-    }
-}
-
-.tabActive {
-    border-bottom-color: var(--text-primary);
-    color: var(--text-primary);
-}
-
 .form {
     display: block;
 }
@@ -50,8 +6,12 @@
     width: 100%;
 }
 
+.emptyState {
+    margin-top: 14px;
+}
+
 .liveHint {
-    margin: 10px 0 0;
+    margin: 0;
     color: var(--text-tertiary);
     font-family: var(--font-mono);
     font-size: 11px;
@@ -59,12 +19,62 @@
     line-height: 1.4;
 }
 
+.recent {
+    margin-top: 18px;
+}
+
+.recentLabel {
+    display: block;
+    margin-bottom: 10px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    line-height: 1.3;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-tertiary);
+}
+
+.recentList {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.recentChip {
+    max-width: 100%;
+    padding: 6px 10px;
+    border: 1px solid var(--border-color);
+    border-radius: 0;
+    background: transparent;
+    color: var(--text-secondary);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 1.3;
+    cursor: pointer;
+    overflow-wrap: anywhere;
+    transition:
+        border-color var(--dur-fast) ease,
+        background-color var(--dur-fast) ease,
+        color var(--dur-fast) ease;
+
+    &:hover {
+        border-color: var(--accent-ink);
+        background: var(--accent-ink-soft);
+        color: var(--accent-ink);
+    }
+}
+
 .results {
     margin-top: 10px;
+
+    &:focus-visible {
+        outline: var(--focus-ring-width) solid var(--accent-ink);
+        outline-offset: 4px;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .tab {
+    .recentChip {
         transition: none;
     }
 }

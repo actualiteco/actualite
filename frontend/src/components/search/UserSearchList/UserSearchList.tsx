@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import Avatar from '@components/shared/Avatar/Avatar';
 import Button from '@components/shared/Button/Button';
+import HighlightText from '@components/shared/HighlightText/HighlightText';
 import type { SearchUser } from '@models/Search';
 import type { UserSearchStatus } from '@hooks/useUserSearch';
 import { getProfilePath } from '@router/paths';
@@ -15,6 +16,7 @@ interface UserSearchListProps {
     status: UserSearchStatus;
     error: string | null;
     currentUserId: string | null;
+    query?: string;
     onRetry: () => void;
     onRefresh: () => void;
 }
@@ -84,6 +86,7 @@ const UserSearchList = ({
     status,
     error,
     currentUserId,
+    query,
     onRetry,
     onRefresh,
 }: UserSearchListProps) => {
@@ -134,11 +137,15 @@ const UserSearchList = ({
                 return (
                     <li className={styles.item} key={user.id}>
                         <div className={styles.row}>
-                            <Link to={getProfilePath(user.id)} className={styles.profileLink}>
+                            <Link to={getProfilePath(user.id)} className={styles.profileLink} viewTransition>
                                 <Avatar url={user.avatarUrl} name={name} size={44} />
                                 <span className={styles.info}>
-                                    <span className={styles.name}>{name}</span>
-                                    <span className={styles.username}>@{user.username}</span>
+                                    <span className={styles.name}>
+                                        <HighlightText text={name} query={query} />
+                                    </span>
+                                    <span className={styles.username}>
+                                        @<HighlightText text={user.username} query={query} />
+                                    </span>
                                 </span>
                             </Link>
 

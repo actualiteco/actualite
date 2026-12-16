@@ -16,7 +16,10 @@ export type IconName =
     | 'image'
     | 'check'
     | 'sun'
-    | 'moon';
+    | 'moon'
+    | 'edit'
+    | 'link'
+    | 'userPlus';
 
 const ICONS: Record<IconName, ReactNode> = {
     home: <path d="M3.5 10.5 12 3.5l8.5 7V20a.5.5 0 0 1-.5.5h-5v-6h-6v6H4a.5.5 0 0 1-.5-.5z" />,
@@ -92,6 +95,25 @@ const ICONS: Record<IconName, ReactNode> = {
         </>
     ),
     moon: <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" />,
+    edit: (
+        <>
+            <path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-3-3L5 17v3z" />
+            <path d="m13.5 6.5 3 3" />
+        </>
+    ),
+    link: (
+        <>
+            <path d="M10 13.5a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1.2 1.2" />
+            <path d="M14 10.5a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1.2-1.2" />
+        </>
+    ),
+    userPlus: (
+        <>
+            <circle cx="10" cy="8" r="3.5" />
+            <path d="M3.5 20a6.5 6.5 0 0 1 13 0" />
+            <path d="M19 8v6M16 11h6" />
+        </>
+    ),
 };
 
 interface IconProps {

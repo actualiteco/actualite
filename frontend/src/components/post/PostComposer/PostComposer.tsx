@@ -19,6 +19,7 @@ interface PostComposerProps {
     submitLabel: string;
     parentId?: string;
     parentContent?: string;
+    compact?: boolean;
     onCreated: (post: Post) => void;
 }
 
@@ -27,6 +28,7 @@ const PostComposer: FC<PostComposerProps> = ({
     submitLabel,
     parentId,
     parentContent,
+    compact = false,
     onCreated,
 }) => {
     const { userId, username, displayName, avatarUrl } = useAuthStore();
@@ -126,7 +128,7 @@ const PostComposer: FC<PostComposerProps> = ({
     };
 
     return (
-        <div className={styles.composer}>
+        <div className={`${styles.composer} ${compact ? styles.composerCompact : ''}`}>
             <Avatar url={avatarUrl} name={displayName ?? username} />
             <form className={styles.form} onSubmit={handleSubmit}>
                 <textarea

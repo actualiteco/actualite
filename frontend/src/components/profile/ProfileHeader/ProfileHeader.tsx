@@ -14,6 +14,7 @@ interface ProfileHeaderProps {
     onToggleFollow: () => void;
     onShowFollowers: () => void;
     onShowFollowing: () => void;
+    onLogout?: () => void;
 }
 
 const ProfileHeader: FC<ProfileHeaderProps> = ({
@@ -25,37 +26,60 @@ const ProfileHeader: FC<ProfileHeaderProps> = ({
     onToggleFollow,
     onShowFollowers,
     onShowFollowing,
+    onLogout,
 }) => (
     <section className={styles.header}>
-        <Avatar url={profile.avatarUrl} name={getDisplayName(profile)} size={96} />
+        <Avatar url={profile.avatarUrl} name={getDisplayName(profile)} size={112} />
 
         <div className={styles.info}>
             <h2 className={styles.name}>{getDisplayName(profile)}</h2>
             {profile.username && <p className={styles.username}>@{profile.username}</p>}
             {profile.status && <p className={styles.status}>{profile.status}</p>}
-            {isOwn && email && <p className={styles.email}>{email}</p>}
 
             <div className={styles.counters}>
-                <button type="button" className={styles.counter} onClick={onShowFollowers}>
-                    <strong>{profile.followersCount}</strong> подписчиков
+                <button
+                    type="button"
+                    className={styles.counter}
+                    onClick={onShowFollowers}
+                    aria-label={`${profile.followersCount} подписчиков`}
+                >
+                    <strong>{profile.followersCount}</strong>
+                    <span className={styles.counterLabel}>подписчиков</span>
                 </button>
-                <button type="button" className={styles.counter} onClick={onShowFollowing}>
-                    <strong>{profile.followingCount}</strong> подписок
+                <button
+                    type="button"
+                    className={styles.counter}
+                    onClick={onShowFollowing}
+                    aria-label={`${profile.followingCount} подписок`}
+                >
+                    <strong>{profile.followingCount}</strong>
+                    <span className={styles.counterLabel}>подписок</span>
                 </button>
             </div>
+
+            {isOwn && email && <p className={styles.email}>{email}</p>}
         </div>
 
         <div className={styles.actions}>
             {isOwn ? (
-                <Button variant="outlined" onClick={onEdit}>
-                    Редактировать
-                </Button>
+                <>
+                    <Button variant="outlined" onClick={onEdit}>
+                        Редактировать
+                    </Button>
+                    {onLogout && (
+                        <span className={styles.mobileOnly}>
+                            <Button variant="outlined" onClick={onLogout}>
+                                Выйти
+                            </Button>
+                        </span>
+                    )}
+                </>
             ) : (
                 <Button
                     variant={profile.isFollowing ? 'outlined' : 'contained'}
+                    className={styles.followButton}
                     onClick={onToggleFollow}
                     disabled={isFollowBusy}
-                    className={styles.followButton}
                 >
                     {profile.isFollowing ? 'Отписаться' : 'Подписаться'}
                 </Button>

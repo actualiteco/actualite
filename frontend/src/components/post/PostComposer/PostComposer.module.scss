@@ -6,6 +6,15 @@
   border-bottom: 1px solid var(--border-color);
 }
 
+.composerCompact {
+  padding: 0;
+  border-bottom: none;
+
+  .textarea {
+    min-height: 112px;
+  }
+}
+
 .form {
   flex: 1;
   min-width: 0;

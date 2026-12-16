@@ -77,7 +77,7 @@ const SignupForm = () => {
 
     return (
         <form onSubmit={formik.handleSubmit} className={styles.form} noValidate>
-            <h1 className={styles.title}>Создайте аккаунт</h1>
+            <h1 id="auth-modal-title" className={styles.title}>Создайте аккаунт</h1>
             <p className={styles.subtitle}>Продолжайте делиться мыслями</p>
 
             <TextField

@@ -1,5 +1,6 @@
 import React, { FC, ReactNode, useEffect, useRef } from 'react';
 import Button from '@components/shared/Button/Button';
+import DateSeparator from '@components/shared/DateSeparator/DateSeparator';
 import EmptyState from '@components/shared/EmptyState/EmptyState';
 import PostCard from '@components/post/PostCard/PostCard';
 import PostListSkeleton from './PostListSkeleton';
@@ -19,10 +20,21 @@ interface PostListProps {
     emptyAction?: ReactNode;
     compactEmpty?: boolean;
     showParentLink?: boolean;
+    groupByDay?: boolean;
+    threaded?: boolean;
+    highlight?: string;
     onLoadMore: () => void;
     onPostChange: (post: Post) => void;
     onPostDeleted: (postId: string) => void;
 }
+
+const dayKey = (iso?: string): string => {
+    if (!iso) {
+        return '';
+    }
+    const date = new Date(iso);
+    return Number.isNaN(date.getTime()) ? '' : date.toDateString();
+};
 
 const Sentinel: FC<{
     onVisible: () => void;
@@ -76,25 +88,40 @@ const PostList: FC<PostListProps> = ({
     emptyAction,
     compactEmpty = false,
     showParentLink = false,
+    groupByDay = false,
+    threaded = false,
+    highlight,
     onLoadMore,
     onPostChange,
     onPostDeleted,
 }) => {
     const isEmpty = loadedOnce && posts.length === 0;
     const isInitialLoading = isLoading && !loadedOnce && posts.length === 0;
+    let lastDay = '';
 
-    return (
-        <div>
-            {posts.map((post) => (
+    const cards = posts.map((post) => {
+        const currentDay = dayKey(post.created_at);
+        const showSeparator = groupByDay && currentDay !== '' && currentDay !== lastDay;
+        lastDay = currentDay;
+
+        return (
+            <React.Fragment key={post.id}>
+                {showSeparator && <DateSeparator iso={post.created_at} />}
                 <PostCard
-                    key={post.id}
                     post={post}
                     currentUserId={currentUserId}
                     showParentLink={showParentLink}
+                    highlight={highlight}
                     onChange={onPostChange}
                     onDeleted={onPostDeleted}
                 />
-            ))}
+            </React.Fragment>
+        );
+    });
+
+    return (
+        <div>
+            {threaded ? <div className={styles.threadedList}>{cards}</div> : cards}
 
             {isInitialLoading && <PostListSkeleton />}
 

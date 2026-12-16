@@ -4,15 +4,45 @@ import AppLayout from '@components/layout/AppLayout/AppLayout';
 import PostSearchResults from '@components/search/PostSearchResults/PostSearchResults';
 import UserSearchList from '@components/search/UserSearchList/UserSearchList';
 import TextField from '@components/shared/TextField/TextField';
+import Tabs from '@components/shared/Tabs/Tabs';
 import { useDebouncedValue } from '@hooks/useDebouncedValue';
 import { useDocumentTitle } from '@hooks/useDocumentTitle';
 import { useUserSearch } from '@hooks/useUserSearch';
 import { SearchService } from '@services/SearchService';
 import { useAuthStore } from '@stores/useAuthStore';
+import { formatIssueDate } from '@utils/time.utils';
 import { joinHashtags, parseHashtags } from '@utils/hashtags.utils';
 import styles from './SearchPage.module.scss';
 
 type SearchTab = 'users' | 'posts' | 'text';
+
+interface RecentQuery {
+    tab: SearchTab;
+    query: string;
+}
+
+const RECENT_KEY = 'actualite:search-history';
+
+const readRecent = (): RecentQuery[] => {
+    try {
+        const raw = localStorage.getItem(RECENT_KEY);
+        if (!raw) {
+            return [];
+        }
+        const parsed: unknown = JSON.parse(raw);
+        if (!Array.isArray(parsed)) {
+            return [];
+        }
+        return parsed.filter(
+            (item): item is RecentQuery =>
+                Boolean(item) &&
+                typeof item.query === 'string' &&
+                (item.tab === 'users' || item.tab === 'posts' || item.tab === 'text'),
+        );
+    } catch {
+        return [];
+    }
+};
 
 const TAB_PARAM = 'tab';
 const USERS_PARAM = 'q';
@@ -48,6 +78,7 @@ const UserSearchPanel = ({ query, currentUserId }: UserSearchPanelProps) => {
             status={status}
             error={error}
             currentUserId={currentUserId}
+            query={query}
             onRetry={retry}
             onRefresh={retry}
         />
@@ -71,15 +102,36 @@ const SearchPage = () => {
     const [hashtagsInput, setHashtagsInput] = useState(hashtagsRaw);
     const [textInput, setTextInput] = useState(textQuery);
     const [hashtagsError, setHashtagsError] = useState<string | null>(null);
+    const [recent, setRecent] = useState<RecentQuery[]>(readRecent);
+
+    const addRecent = useCallback((targetTab: SearchTab, rawQuery: string) => {
+        const value = rawQuery.trim();
+        if (!value) {
+            return;
+        }
+
+        setRecent((prev) => {
+            const next = [
+                { tab: targetTab, query: value },
+                ...prev.filter(
+                    (item) =>
+                        !(item.tab === targetTab && item.query.toLowerCase() === value.toLowerCase()),
+                ),
+            ].slice(0, 8);
+
+            try {
+                localStorage.setItem(RECENT_KEY, JSON.stringify(next));
+            } catch {
+                // история поиска — необязательная возможность
+            }
+
+            return next;
+        });
+    }, []);
 
     const skipUsersLiveUpdate = useRef(false);
     const skipHashtagsLiveUpdate = useRef(false);
     const skipTextLiveUpdate = useRef(false);
-    const tabRefs = useRef<Record<SearchTab, HTMLButtonElement | null>>({
-        users: null,
-        posts: null,
-        text: null,
-    });
     const userInputRef = useRef(userInput);
     const hashtagsInputRef = useRef(hashtagsInput);
     const textInputRef = useRef(textInput);
@@ -179,8 +231,9 @@ const SearchPage = () => {
             return;
         }
 
+        addRecent('users', nextQuery);
         updateParams({ [USERS_PARAM]: nextQuery || null }, true);
-    }, [tab, debouncedUserInput, userInput, userQuery, updateParams]);
+    }, [tab, debouncedUserInput, userInput, userQuery, updateParams, addRecent]);
 
     useEffect(() => {
         if (tab !== 'posts') {
@@ -220,8 +273,9 @@ const SearchPage = () => {
             return;
         }
 
+        addRecent('posts', nextHashtags);
         updateParams({ [HASHTAGS_PARAM]: nextHashtags }, true);
-    }, [tab, debouncedHashtagsInput, hashtagsInput, hashtagsRaw, updateParams]);
+    }, [tab, debouncedHashtagsInput, hashtagsInput, hashtagsRaw, updateParams, addRecent]);
 
     useEffect(() => {
         if (tab !== 'text') {
@@ -242,46 +296,13 @@ const SearchPage = () => {
             return;
         }
 
+        addRecent('text', nextQuery);
         updateParams({ [TEXT_PARAM]: nextQuery || null }, true);
-    }, [tab, debouncedTextInput, textInput, textQuery, updateParams]);
+    }, [tab, debouncedTextInput, textInput, textQuery, updateParams, addRecent]);
 
     const parsedHashtags = useMemo(() => parseHashtags(hashtagsRaw), [hashtagsRaw]);
     const hashtagsQuery = joinHashtags(parsedHashtags.tags);
     const hasHashtags = hashtagsRaw !== '' && parsedHashtags.tags.length > 0;
-
-    const changeTab = (nextTab: SearchTab) => {
-        updateParams({
-            [TAB_PARAM]: nextTab === 'users' ? null : nextTab,
-        });
-    };
-
-    const handleTabKeyDown = (
-        event: React.KeyboardEvent<HTMLButtonElement>,
-        currentTab: SearchTab,
-    ) => {
-        const tabIds = TABS.map((item) => item.id);
-        const currentIndex = tabIds.indexOf(currentTab);
-        let nextIndex: number | null = null;
-
-        if (event.key === 'ArrowRight') {
-            nextIndex = (currentIndex + 1) % tabIds.length;
-        } else if (event.key === 'ArrowLeft') {
-            nextIndex = (currentIndex - 1 + tabIds.length) % tabIds.length;
-        } else if (event.key === 'Home') {
-            nextIndex = 0;
-        } else if (event.key === 'End') {
-            nextIndex = tabIds.length - 1;
-        }
-
-        if (nextIndex === null) {
-            return;
-        }
-
-        event.preventDefault();
-        const nextTab = tabIds[nextIndex];
-        changeTab(nextTab);
-        tabRefs.current[nextTab]?.focus();
-    };
 
     const isUsersTab = tab === 'users';
     const isPostsTab = tab === 'posts';
@@ -305,17 +326,46 @@ const SearchPage = () => {
           ? hasHashtags
           : Boolean(textQuery);
     const showLiveHint = !hasActiveQuery && !activeError;
+    const recentForTab = recent.filter((item) => item.tab === tab);
+
+    const applyRecentQuery = (value: string) => {
+        if (isUsersTab) {
+            setUserInput(value);
+            updateParams({ [USERS_PARAM]: value });
+            return;
+        }
+
+        if (isPostsTab) {
+            setHashtagsInput(value);
+            setHashtagsError(null);
+            updateParams({ [HASHTAGS_PARAM]: value });
+            return;
+        }
+
+        setTextInput(value);
+        updateParams({ [TEXT_PARAM]: value });
+    };
+
+    const handleTabChange = (nextTab: SearchTab) => {
+        updateParams({
+            [TAB_PARAM]: nextTab === 'users' ? null : nextTab,
+        });
+    };
 
     const handleSubmit = (event: FormEvent) => {
         event.preventDefault();
 
         if (isUsersTab) {
-            updateParams({ [USERS_PARAM]: userInput.trim() || null });
+            const value = userInput.trim();
+            addRecent('users', value);
+            updateParams({ [USERS_PARAM]: value || null });
             return;
         }
 
         if (isTextTab) {
-            updateParams({ [TEXT_PARAM]: textInput.trim() || null });
+            const value = textInput.trim();
+            addRecent('text', value);
+            updateParams({ [TEXT_PARAM]: value || null });
             return;
         }
 
@@ -341,6 +391,7 @@ const SearchPage = () => {
             return;
         }
 
+        addRecent('posts', nextHashtags);
         updateParams({ [HASHTAGS_PARAM]: nextHashtags });
     };
 
@@ -355,33 +406,15 @@ const SearchPage = () => {
     };
 
     return (
-        <AppLayout title="Поиск">
-            <div
-                className={styles.tabs}
-                role="tablist"
-                aria-label="Тип поиска"
-                aria-orientation="horizontal"
-            >
-                {TABS.map((item) => (
-                    <button
-                        key={item.id}
-                        ref={(element) => {
-                            tabRefs.current[item.id] = element;
-                        }}
-                        type="button"
-                        role="tab"
-                        id={`search-tab-${item.id}`}
-                        aria-controls="search-panel"
-                        aria-selected={tab === item.id}
-                        tabIndex={tab === item.id ? 0 : -1}
-                        className={`${styles.tab} ${tab === item.id ? styles.tabActive : ''}`}
-                        onClick={() => changeTab(item.id)}
-                        onKeyDown={(event) => handleTabKeyDown(event, item.id)}
-                    >
-                        {item.label}
-                    </button>
-                ))}
-            </div>
+        <AppLayout title="Поиск" meta={formatIssueDate()}>
+            <Tabs
+                items={TABS}
+                value={tab}
+                onChange={handleTabChange}
+                ariaLabel="Тип поиска"
+                idPrefix="search"
+                panelId="search-panel"
+            />
 
             <form className={styles.form} onSubmit={handleSubmit} noValidate>
                 <TextField
@@ -399,7 +432,28 @@ const SearchPage = () => {
             </form>
 
             {showLiveHint && (
-                <p className={styles.liveHint}>Начните вводить — результаты появятся сразу.</p>
+                <div className={styles.emptyState}>
+                    <p className={styles.liveHint}>
+                        Начните вводить — результаты появятся сразу.
+                    </p>
+                    {recentForTab.length > 0 && (
+                        <div className={styles.recent}>
+                            <span className={styles.recentLabel}>Недавние запросы</span>
+                            <div className={styles.recentList}>
+                                {recentForTab.map((item) => (
+                                    <button
+                                        key={item.query}
+                                        type="button"
+                                        className={styles.recentChip}
+                                        onClick={() => applyRecentQuery(item.query)}
+                                    >
+                                        {item.query}
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+                    )}
+                </div>
             )}
 
             <div
@@ -435,6 +489,7 @@ const SearchPage = () => {
                             SearchService.searchPostsByText(textQuery, page, pageSize)
                         }
                         currentUserId={currentUserId}
+                        highlight={textQuery}
                         emptyTitle="Ничего не найдено"
                     />
                 )}

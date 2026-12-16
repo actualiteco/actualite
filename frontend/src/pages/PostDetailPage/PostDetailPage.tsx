@@ -15,6 +15,8 @@ import { RoutePath, getPostPath } from '@router/paths';
 import { useAuthStore } from '@stores/useAuthStore';
 import type { Post } from '@models/api.types';
 import { parseApiError } from '@utils/error.utils';
+import { formatFullDate } from '@utils/time.utils';
+import styles from './PostDetailPage.module.scss';
 
 type Status = 'loading' | 'ready' | 'deleted' | 'error';
 
@@ -79,7 +81,7 @@ const PostDetailPage = () => {
     const title = post?.parent_id ? 'Комментарий' : 'Пост';
 
     return (
-        <AppLayout title={title} showBack>
+        <AppLayout title={title} showBack meta={post ? formatFullDate(post.created_at) : undefined}>
             {status === 'loading' && <PostListSkeleton count={1} />}
 
             {status === 'deleted' && (
@@ -102,6 +104,7 @@ const PostDetailPage = () => {
                         post={post}
                         currentUserId={userId}
                         showParentLink
+                        variant="article"
                         onChange={setPost}
                         onDeleted={handleDeleted}
                     />
@@ -112,6 +115,11 @@ const PostDetailPage = () => {
                         parentContent={post.content}
                         onCreated={replies.prepend}
                     />
+                    {replies.posts.length > 0 && (
+                        <div className={styles.repliesHeader}>
+                            <span>Ответы</span>
+                        </div>
+                    )}
                     <PostList
                         posts={replies.posts}
                         isLoading={replies.isLoading}
@@ -120,6 +128,7 @@ const PostDetailPage = () => {
                         loadedOnce={replies.loadedOnce}
                         currentUserId={userId}
                         mode="button"
+                        threaded
                         emptyTitle="Комментариев пока нет"
                         emptyText="Станьте первым, кто ответит."
                         onLoadMore={replies.loadMore}

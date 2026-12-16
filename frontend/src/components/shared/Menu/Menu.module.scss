@@ -1,0 +1,52 @@
+.wrapper {
+    position: relative;
+    flex: none;
+}
+
+.trigger {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 0;
+    background: transparent;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition:
+        background-color var(--dur-fast) ease,
+        color var(--dur-fast) ease;
+
+    &:hover,
+    &[aria-expanded='true'] {
+        background: var(--bg-hover);
+        color: var(--text-primary);
+    }
+}
+
+.menu {
+    position: absolute;
+    top: calc(100% + 4px);
+    z-index: 60;
+    min-width: 180px;
+    padding: 4px;
+    background: var(--bg-primary);
+    border: 1px solid var(--border-color);
+    box-shadow: var(--shadow-md);
+}
+
+.right {
+    right: 0;
+}
+
+.left {
+    left: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .trigger {
+        transition: none;
+    }
+}

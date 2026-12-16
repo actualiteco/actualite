@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import SigninForm from '@components/auth/SigninForm';
+import Brand from '@components/shared/Brand/Brand';
 import Button from '@components/shared/Button/Button';
 import Icon from '@components/shared/Icon/Icon';
 import ThemeToggle from '@components/shared/ThemeToggle/ThemeToggle';
@@ -290,7 +291,9 @@ const ConfirmEmailPage = () => {
 
     return (
         <div className={styles.container}>
-            <div className={styles.brand}>actualite</div>
+            <div className={styles.brand}>
+                <Brand size="md" />
+            </div>
             {renderContent()}
             <ThemeToggle />
         </div>

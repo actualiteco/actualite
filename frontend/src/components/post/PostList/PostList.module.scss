@@ -24,6 +24,18 @@
   margin-top: 16px;
 }
 
+.threadedList {
+  position: relative;
+  margin-left: 4px;
+  padding-left: 16px;
+  border-left: 1px solid var(--border-color);
+
+  @media (max-width: 720px) {
+    margin-left: 0;
+    padding-left: 10px;
+  }
+}
+
 .more {
   display: flex;
   justify-content: center;

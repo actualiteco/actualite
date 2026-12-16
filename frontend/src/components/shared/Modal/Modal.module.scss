@@ -5,9 +5,9 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    z-index: 1100;
+    z-index: var(--z-overlay);
     backdrop-filter: blur(3px);
-    animation: fadeIn 0.2s ease;
+    animation: fadeIn var(--dur-mid) ease;
 }
 
 .modal {
@@ -20,12 +20,9 @@
     max-height: 90vh;
     overflow-y: auto;
     border: 1px solid var(--modal-border);
-    animation: slideUp 0.3s ease;
+    animation: slideUp var(--dur-slow) var(--ease-editorial);
     box-shadow: var(--shadow-lg);
-
-    @media (max-width: 480px) {
-        padding: 28px 18px 22px;
-    }
+    outline: none;
 }
 
 .close {
@@ -44,17 +41,35 @@
     cursor: pointer;
     font-size: 14px;
     transition:
-            background-color 160ms ease,
-            color 160ms ease,
-            border-color 160ms ease;
+        background-color var(--dur-fast) ease,
+        color var(--dur-fast) ease,
+        border-color var(--dur-fast) ease;
 
     &:hover {
         background: var(--bg-hover);
         color: var(--text-primary);
         border-color: var(--border-color);
     }
+}
 
-    @media (max-width: 480px) {
+// На мобильных модалки превращаются в нижние шторки
+@media (max-width: 640px) {
+    .overlay {
+        align-items: flex-end;
+    }
+
+    .modal {
+        width: 100%;
+        max-width: none;
+        max-height: 92vh;
+        padding: 28px 18px calc(22px + env(safe-area-inset-bottom));
+        border-left: none;
+        border-right: none;
+        border-bottom: none;
+        animation: sheetUp var(--dur-slow) var(--ease-editorial);
+    }
+
+    .close {
         top: 10px;
         right: 10px;
         width: 40px;
@@ -82,9 +97,24 @@
     }
 }
 
+@keyframes sheetUp {
+    from {
+        transform: translateY(32px);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .overlay,
     .modal {
         animation: none;
+    }
+
+    .close {
+        transition: none;
     }
 }

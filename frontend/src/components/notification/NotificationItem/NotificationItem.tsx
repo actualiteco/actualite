@@ -1,7 +1,8 @@
 import React, { FC } from 'react';
 import { Link } from 'react-router-dom';
 import Avatar from '@components/shared/Avatar/Avatar';
-import type { Notification } from '@models/Notification';
+import Icon, { IconName } from '@components/shared/Icon/Icon';
+import type { Notification, NotificationType } from '@models/Notification';
 import { formatRelativeTime } from '@utils/time.utils';
 import styles from './NotificationItem.module.scss';
 
@@ -10,13 +11,28 @@ interface NotificationItemProps {
     isUnread: boolean;
 }
 
+const TYPE_ICONS: Record<NotificationType, IconName> = {
+    follow: 'userPlus',
+    like: 'heart',
+    comment: 'comment',
+};
+
 const NotificationItem: FC<NotificationItemProps> = ({ notification, isUnread }) => {
     const name = notification.displayName?.trim() || notification.username;
     const className = `${styles.item} ${isUnread ? styles.unread : ''}`;
 
     const content = (
         <>
-            <Avatar url={notification.avatarUrl} name={name} size={40} />
+            <span className={styles.avatarWrap}>
+                <Avatar url={notification.avatarUrl} name={name} size={40} />
+                <span className={styles.typeBadge} aria-hidden="true">
+                    <Icon
+                        name={TYPE_ICONS[notification.type]}
+                        size={10}
+                        filled={notification.type === 'like'}
+                    />
+                </span>
+            </span>
             <span className={styles.body}>
                 <span className={styles.text}>
                     <span className={styles.username}>@{notification.username}</span>{' '}
@@ -33,7 +49,7 @@ const NotificationItem: FC<NotificationItemProps> = ({ notification, isUnread })
 
     if (notification.targetPath) {
         return (
-            <Link to={notification.targetPath} className={className}>
+            <Link to={notification.targetPath} className={className} viewTransition>
                 {content}
             </Link>
         );

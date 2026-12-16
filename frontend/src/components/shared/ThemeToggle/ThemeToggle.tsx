@@ -6,9 +6,10 @@ import styles from './ThemeToggle.module.scss';
 interface ThemeToggleProps {
     /**
      * floating — квадратная кнопка для страниц без лейаута (auth, 404 и т.п.);
-     * inline — пункт в сайдбаре/нижней панели AppLayout
+     * inline — пункт в сайдбаре AppLayout;
+     * icon — иконка в мобильном app bar
      */
-    variant?: 'floating' | 'inline';
+    variant?: 'floating' | 'inline' | 'icon';
 }
 
 const ThemeToggle: React.FC<ThemeToggleProps> = ({ variant = 'floating' }) => {
@@ -28,6 +29,19 @@ const ThemeToggle: React.FC<ThemeToggleProps> = ({ variant = 'floating' }) => {
                     <Icon name={iconName} size={16} />
                 </span>
                 <span className={styles.inlineLabel}>Тема</span>
+            </button>
+        );
+    }
+
+    if (variant === 'icon') {
+        return (
+            <button
+                type="button"
+                className={styles.iconButton}
+                onClick={toggleTheme}
+                aria-label="Переключить тему"
+            >
+                <Icon name={iconName} size={18} />
             </button>
         );
     }

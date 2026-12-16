@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import ForgotPasswordForm from '@components/auth/ForgotPasswordForm';
 import ResetPasswordForm from '@components/auth/ResetPasswordForm';
+import Brand from '@components/shared/Brand/Brand';
 import Button from '@components/shared/Button/Button';
 import Icon from '@components/shared/Icon/Icon';
 import ThemeToggle from '@components/shared/ThemeToggle/ThemeToggle';
@@ -84,7 +85,9 @@ const ResetPasswordPage = () => {
 
     return (
         <div className={styles.container}>
-            <div className={styles.brand}>actualite</div>
+            <div className={styles.brand}>
+                <Brand size="md" />
+            </div>
             {renderContent()}
             <ThemeToggle />
         </div>

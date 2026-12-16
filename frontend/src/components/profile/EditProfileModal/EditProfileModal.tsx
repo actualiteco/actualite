@@ -190,13 +190,13 @@ const ProfileEditModal: FC<ProfileEditModalProps> = ({
 
     return (
         <>
-            <Modal open={open && !cropFile} onClose={onClose}>
+            <Modal open={open && !cropFile} onClose={onClose} labelledBy="edit-profile-title">
                 <form
                     className={styles.form}
                     onSubmit={formik.handleSubmit}
                     noValidate
                 >
-                    <h1 className={styles.title}>
+                    <h1 id="edit-profile-title" className={styles.title}>
                         Редактировать профиль
                     </h1>
 

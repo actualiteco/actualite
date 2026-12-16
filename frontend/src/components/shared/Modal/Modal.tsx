@@ -5,6 +5,7 @@ import styles from './Modal.module.scss';
 interface ModalProps {
     open: boolean;
     onClose: () => void;
+    labelledBy?: string;
     children: ReactNode;
 }
 
@@ -17,7 +18,7 @@ const FOCUSABLE_SELECTOR = [
     '[tabindex]:not([tabindex="-1"])',
 ].join(', ');
 
-const Modal: FC<ModalProps> = ({ open, onClose, children }) => {
+const Modal: FC<ModalProps> = ({ open, onClose, labelledBy, children }) => {
     const modalRef = useRef<HTMLDivElement>(null);
     const onCloseRef = useRef(onClose);
 
@@ -102,6 +103,7 @@ const Modal: FC<ModalProps> = ({ open, onClose, children }) => {
                 className={styles.modal}
                 role="dialog"
                 aria-modal="true"
+                aria-labelledby={labelledBy}
                 tabIndex={-1}
                 onClick={(e) => e.stopPropagation()}
             >

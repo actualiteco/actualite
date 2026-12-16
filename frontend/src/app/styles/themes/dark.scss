@@ -8,28 +8,32 @@
     --bg-card: rgba(27, 27, 27, 0.6);
     --bg-search: #242424;
     --bg-modal: #1b1b1b;
-    --bg-hover: rgba(255, 255, 255, 0.06);
+    --bg-hover: rgba(236, 232, 223, 0.07);
 
-    --text-primary: #ffffff;
-    --text-secondary: rgba(255, 255, 255, 0.65);
-    --text-tertiary: rgba(255, 255, 255, 0.5);
-    --text-disabled: rgba(255, 255, 255, 0.3);
+    --text-primary: #ece8df;
+    --text-secondary: rgba(236, 232, 223, 0.68);
+    --text-tertiary: rgba(236, 232, 223, 0.52);
+    --text-disabled: rgba(236, 232, 223, 0.32);
 
-    --border-color: rgba(255, 255, 255, 0.22);
-    --border-light: rgba(255, 255, 255, 0.12);
-    --border-focus: #ffffff;
+    --border-color: rgba(236, 232, 223, 0.24);
+    --border-light: rgba(236, 232, 223, 0.12);
+    --border-focus: #ece8df;
 
-    --accent: #ffffff;
-    --accent-soft: #ffffff;
-    --accent-bg: rgba(255, 255, 255, 0.06);
+    --accent: #ece8df;
+    --accent-soft: #ece8df;
+    --accent-bg: rgba(236, 232, 223, 0.07);
     --accent-contrast: #1b1b1b;
 
-    --btn-bg: #ffffff;
+    --accent-ink: #8a97ff;
+    --accent-ink-soft: rgba(138, 151, 255, 0.16);
+    --accent-ink-contrast: #0f1220;
+
+    --btn-bg: #ece8df;
     --btn-text: #1b1b1b;
-    --btn-border: #ffffff;
-    --btn-hover-bg: #1b1b1b;
-    --btn-hover-text: #ffffff;
-    --btn-hover-border: #ffffff;
+    --btn-border: #ece8df;
+    --btn-hover-bg: transparent;
+    --btn-hover-text: #ece8df;
+    --btn-hover-border: #ece8df;
 
     --glow-opacity: 1;
     --grain-opacity: 0.7;
@@ -39,27 +43,27 @@
     --warning: #ffb800;
     --info: #547aff;
 
-    --input-bg: rgba(255, 255, 255, 0.04);
-    --input-text: #ffffff;
-    --input-placeholder: rgba(255, 255, 255, 0.48);
-    --input-border: rgba(255, 255, 255, 0.22);
-    --input-border-focus: #ffffff;
+    --input-bg: rgba(236, 232, 223, 0.05);
+    --input-text: #ece8df;
+    --input-placeholder: rgba(236, 232, 223, 0.55);
+    --input-border: rgba(236, 232, 223, 0.22);
+    --input-border-focus: #ece8df;
     --input-error: #ff2e6f;
 
-    --select-bg: rgba(255, 255, 255, 0.04);
-    --select-text: #ffffff;
-    --select-border: rgba(255, 255, 255, 0.22);
+    --select-bg: rgba(236, 232, 223, 0.05);
+    --select-text: #ece8df;
+    --select-border: rgba(236, 232, 223, 0.22);
     --select-option-bg: #242424;
-    --select-option-hover: rgba(255, 255, 255, 0.08);
-    --select-option-text: #ffffff;
+    --select-option-hover: rgba(236, 232, 223, 0.08);
+    --select-option-text: #ece8df;
 
     --modal-bg: #1b1b1b;
-    --modal-overlay: rgba(27, 27, 27, 0.78);
-    --modal-border: rgba(255, 255, 255, 0.22);
+    --modal-overlay: rgba(15, 15, 14, 0.78);
+    --modal-border: rgba(236, 232, 223, 0.22);
 
-    --auth-title-color: #ffffff;
-    --auth-switch-text-color: rgba(255, 255, 255, 0.65);
-    --auth-switch-border: rgba(255, 255, 255, 0.22);
+    --auth-title-color: #ece8df;
+    --auth-switch-text-color: rgba(236, 232, 223, 0.68);
+    --auth-switch-border: rgba(236, 232, 223, 0.22);
 
     --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.2);
     --shadow-md: 0 4px 8px rgba(0, 0, 0, 0.3);
