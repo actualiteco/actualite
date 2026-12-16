@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
 
 import AppLayout from '@components/layout/AppLayout/AppLayout';
@@ -17,20 +17,20 @@ import { usePaginatedPosts } from '@hooks/usePaginatedPosts';
 import { useDocumentTitle } from '@hooks/useDocumentTitle';
 import { PostService } from '@services/PostService';
 import { ProfileService } from '@services/ProfileService';
-import { RoutePath } from '@router/paths';
 
 import { useAuthStore } from '@stores/useAuthStore';
+import { useComposeStore } from '@stores/useComposeStore';
 import { useProfileStore } from '@stores/useProfileStore';
 
 import { getApiErrorMessage, parseApiError } from '@utils/error.utils';
 
 const ProfilePage = () => {
     const { id } = useParams<{ id: string }>();
-    const navigate = useNavigate();
 
     const userId = useAuthStore((state) => state.userId);
     const email = useAuthStore((state) => state.email);
     const logout = useAuthStore((state) => state.logout);
+    const openCompose = useComposeStore((state) => state.open);
 
     const profile = useProfileStore((state) => state.profile);
     const status = useProfileStore((state) => state.status);
@@ -143,7 +143,7 @@ const ProfilePage = () => {
                         emptyTitle="Постов пока нет"
                         emptyAction={
                             isOwn ? (
-                                <Button onClick={() => navigate(RoutePath.feed)}>
+                                <Button onClick={openCompose}>
                                     Написать первый пост
                                 </Button>
                             ) : undefined

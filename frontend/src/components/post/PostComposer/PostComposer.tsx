@@ -205,11 +205,6 @@ const PostComposer: FC<PostComposerProps> = ({
                     </div>
 
                     <div className={styles.footerActions}>
-                        {compact && (
-                            <span className={styles.shortcut} aria-hidden="true">
-                                Ctrl + Enter
-                            </span>
-                        )}
                         <Button
                             type="submit"
                             className={styles.submit}
