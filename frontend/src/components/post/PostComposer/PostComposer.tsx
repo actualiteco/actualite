@@ -79,6 +79,39 @@ const PostComposer: FC<PostComposerProps> = ({
         setImage(error ? null : file);
     };
 
+    // Ctrl/Cmd+V: если в буфере изображение — прикрепляем его как вложение
+    const handlePaste = (event: React.ClipboardEvent<HTMLDivElement>) => {
+        const items = Array.from(event.clipboardData?.items ?? []);
+        const imageItem = items.find(
+            (item) => item.kind === 'file' && item.type.startsWith('image/'),
+        );
+
+        if (!imageItem) {
+            return;
+        }
+
+        const pasted = imageItem.getAsFile();
+        if (!pasted) {
+            return;
+        }
+
+        event.preventDefault();
+
+        // У скриншотов из буфера имя может быть без расширения — подставляем по MIME,
+        // чтобы обычная валидация JPG/PNG отработала так же, как для файла из проводника
+        let file = pasted;
+        if (!/\.(jpe?g|png)$/i.test(file.name)) {
+            const extension =
+                file.type === 'image/jpeg' ? 'jpg' : file.type === 'image/png' ? 'png' : '';
+            const name = extension ? `clipboard.${extension}` : file.name || 'clipboard';
+            file = new File([file], name, { type: file.type });
+        }
+
+        const error = validateImageFile(file, POST_IMAGE_MAX_BYTES);
+        setImageError(error);
+        setImage(error ? null : file);
+    };
+
     const removeImage = () => {
         setImage(null);
         setImageError(null);
@@ -138,7 +171,10 @@ const PostComposer: FC<PostComposerProps> = ({
     };
 
     return (
-        <div className={`${styles.composer} ${compact ? styles.composerCompact : ''}`}>
+        <div
+            className={`${styles.composer} ${compact ? styles.composerCompact : ''}`}
+            onPaste={handlePaste}
+        >
             {compact ? (
                 <div className={styles.byline}>
                     <Avatar url={avatarUrl} name={displayName ?? username} />
