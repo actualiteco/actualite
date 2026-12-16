@@ -5,7 +5,6 @@ import Button from '@components/shared/Button/Button';
 import { useNotifications } from '@hooks/useNotifications';
 import { useDocumentTitle } from '@hooks/useDocumentTitle';
 import { useNotificationStore } from '@stores/useNotificationStore';
-import { formatIssueDate } from '@utils/time.utils';
 import styles from './NotificationsPage.module.scss';
 
 const NotificationsPage = () => {
@@ -41,7 +40,7 @@ const NotificationsPage = () => {
     const handleRetryMarkRead = () => setIsReadMarked(false);
 
     return (
-        <AppLayout title="Уведомления" meta={formatIssueDate()}>
+        <AppLayout title="Уведомления">
             {isReadFailed && (
                 <div className={styles.readError} role="alert">
                     <span>Не удалось отметить уведомления прочитанными.</span>

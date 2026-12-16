@@ -1,13 +1,11 @@
 import React, { useEffect, useRef } from 'react';
 import AppLayout from '@components/layout/AppLayout/AppLayout';
-import ComposerTrigger from '@components/post/ComposerTrigger/ComposerTrigger';
 import PostList from '@components/post/PostList/PostList';
 import { useDocumentTitle } from '@hooks/useDocumentTitle';
 import { usePaginatedPosts } from '@hooks/usePaginatedPosts';
 import { PostService } from '@services/PostService';
 import { useAuthStore } from '@stores/useAuthStore';
 import { useComposeStore } from '@stores/useComposeStore';
-import { formatIssueDate } from '@utils/time.utils';
 
 const FeedPage = () => {
     const userId = useAuthStore((state) => state.userId);
@@ -30,8 +28,7 @@ const FeedPage = () => {
     }, [createdTick, lastCreated]);
 
     return (
-        <AppLayout title="Главная" meta={formatIssueDate()}>
-            <ComposerTrigger />
+        <AppLayout title="Главная">
             <PostList
                 posts={feed.posts}
                 isLoading={feed.isLoading}

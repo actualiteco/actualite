@@ -20,7 +20,7 @@ const ComposeModal = () => {
                     Новая запись
                 </h1>
                 <PostComposer
-                    placeholder="Что нового?"
+                    placeholder="Поделитесь мыслью…"
                     submitLabel="Опубликовать"
                     compact
                     onCreated={(post) => {

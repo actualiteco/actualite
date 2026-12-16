@@ -151,7 +151,12 @@ const PostCard: FC<PostCardProps> = ({
                                 </time>
                             </Tooltip>
                         </div>
-                        {isOwn && <PostActionsMenu isDeleting={isDeleting} onDelete={handleDelete} />}
+                        <PostActionsMenu
+                            canDelete={isOwn}
+                            isDeleting={isDeleting}
+                            onDelete={handleDelete}
+                            onCopyLink={handleCopyLink}
+                        />
                     </div>
 
                     {shouldShowParentLink && parentPreview && (
@@ -248,17 +253,6 @@ const PostCard: FC<PostCardProps> = ({
                             <Icon name="comment" size={16} />
                             <span>Комментарии</span>
                         </Link>
-
-                        <Tooltip content="Скопировать ссылку">
-                            <button
-                                type="button"
-                                className={`${styles.action} ${styles.copyAction}`}
-                                onClick={handleCopyLink}
-                                aria-label="Скопировать ссылку"
-                            >
-                                <Icon name="link" size={16} />
-                            </button>
-                        </Tooltip>
                     </div>
                 </div>
             </article>

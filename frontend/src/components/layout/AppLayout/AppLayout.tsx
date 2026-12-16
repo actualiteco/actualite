@@ -14,7 +14,6 @@ import styles from './AppLayout.module.scss';
 
 interface AppLayoutProps {
     title: string;
-    meta?: string;
     showBack?: boolean;
     children: ReactNode;
 }
@@ -22,7 +21,7 @@ interface AppLayoutProps {
 const navClass = ({ isActive }: { isActive: boolean }) =>
     `${styles.navItem} ${isActive ? styles.active : ''}`;
 
-const AppLayout: FC<AppLayoutProps> = ({ title, meta, showBack = false, children }) => {
+const AppLayout: FC<AppLayoutProps> = ({ title, showBack = false, children }) => {
     const navigate = useNavigate();
     const logout = useAuthStore((state) => state.logout);
     const userId = useAuthStore((state) => state.userId);
@@ -111,7 +110,6 @@ const AppLayout: FC<AppLayoutProps> = ({ title, meta, showBack = false, children
                 <Link to={RoutePath.feed} className={styles.brandLink} aria-label="actualite — на главную">
                     <Brand size="md" />
                 </Link>
-                <p className={styles.issue}>Ежедневное издание</p>
 
                 <button type="button" className={styles.composeButton} onClick={openCompose}>
                     <Icon name="edit" size={16} />
@@ -174,7 +172,6 @@ const AppLayout: FC<AppLayoutProps> = ({ title, meta, showBack = false, children
                         </button>
                     )}
                     <h1 className={styles.title}>{title}</h1>
-                    {meta && <span className={styles.headerMeta}>{meta}</span>}
                 </div>
                 <EmailVerificationBanner />
                 {children}

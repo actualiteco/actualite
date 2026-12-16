@@ -106,7 +106,6 @@ const ProfilePage = () => {
     return (
         <AppLayout
             title="Профиль"
-            meta={profile?.username ? `@${profile.username}` : undefined}
             showBack={Boolean(id) && !isOwn}
         >
             {(status === 'idle' || status === 'loading') && (

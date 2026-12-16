@@ -15,7 +15,6 @@ import { RoutePath, getPostPath } from '@router/paths';
 import { useAuthStore } from '@stores/useAuthStore';
 import type { Post } from '@models/api.types';
 import { parseApiError } from '@utils/error.utils';
-import { formatFullDate } from '@utils/time.utils';
 import styles from './PostDetailPage.module.scss';
 
 type Status = 'loading' | 'ready' | 'deleted' | 'error';
@@ -81,7 +80,7 @@ const PostDetailPage = () => {
     const title = post?.parent_id ? 'Комментарий' : 'Пост';
 
     return (
-        <AppLayout title={title} showBack meta={post ? formatFullDate(post.created_at) : undefined}>
+        <AppLayout title={title} showBack>
             {status === 'loading' && <PostListSkeleton count={1} />}
 
             {status === 'deleted' && (

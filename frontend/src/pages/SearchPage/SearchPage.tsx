@@ -10,7 +10,6 @@ import { useDocumentTitle } from '@hooks/useDocumentTitle';
 import { useUserSearch } from '@hooks/useUserSearch';
 import { SearchService } from '@services/SearchService';
 import { useAuthStore } from '@stores/useAuthStore';
-import { formatIssueDate } from '@utils/time.utils';
 import { joinHashtags, parseHashtags } from '@utils/hashtags.utils';
 import styles from './SearchPage.module.scss';
 
@@ -406,7 +405,7 @@ const SearchPage = () => {
     };
 
     return (
-        <AppLayout title="Поиск" meta={formatIssueDate()}>
+        <AppLayout title="Поиск">
             <Tabs
                 items={TABS}
                 value={tab}

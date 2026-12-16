@@ -40,6 +40,9 @@ const PostComposer: FC<PostComposerProps> = ({
     const [isSubmitting, setIsSubmitting] = useState(false);
     const fileInput = useRef<HTMLInputElement>(null);
     const textareaRef = useRef<HTMLTextAreaElement>(null);
+    const formRef = useRef<HTMLFormElement>(null);
+
+    const authorName = displayName?.trim() || username || 'Вы';
 
     // Поле растёт вместе с текстом, а не скроллится в окошке фиксированной высоты
     useEffect(() => {
@@ -48,8 +51,8 @@ const PostComposer: FC<PostComposerProps> = ({
             return;
         }
         element.style.height = 'auto';
-        element.style.height = `${Math.min(element.scrollHeight, 200)}px`;
-    }, [text]);
+        element.style.height = `${Math.min(element.scrollHeight, compact ? 260 : 200)}px`;
+    }, [text, compact]);
 
     useEffect(() => {
         if (!image) {
@@ -79,6 +82,13 @@ const PostComposer: FC<PostComposerProps> = ({
     const removeImage = () => {
         setImage(null);
         setImageError(null);
+    };
+
+    const handleTextareaKeyDown = (event: React.KeyboardEvent<HTMLTextAreaElement>) => {
+        if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
+            event.preventDefault();
+            formRef.current?.requestSubmit();
+        }
     };
 
     const handleSubmit = async (event: React.FormEvent) => {
@@ -129,16 +139,28 @@ const PostComposer: FC<PostComposerProps> = ({
 
     return (
         <div className={`${styles.composer} ${compact ? styles.composerCompact : ''}`}>
-            <Avatar url={avatarUrl} name={displayName ?? username} />
-            <form className={styles.form} onSubmit={handleSubmit}>
+            {compact ? (
+                <div className={styles.byline}>
+                    <Avatar url={avatarUrl} name={displayName ?? username} />
+                    <div className={styles.bylineText}>
+                        <span className={styles.bylineName}>{authorName}</span>
+                        {username && <span className={styles.bylineHandle}>@{username}</span>}
+                    </div>
+                </div>
+            ) : (
+                <Avatar url={avatarUrl} name={displayName ?? username} />
+            )}
+
+            <form ref={formRef} className={styles.form} onSubmit={handleSubmit}>
                 <textarea
                     ref={textareaRef}
                     className={styles.textarea}
                     value={text}
                     onChange={(event) => setText(event.target.value)}
+                    onKeyDown={handleTextareaKeyDown}
                     placeholder={placeholder}
                     aria-label={placeholder}
-                    rows={3}
+                    rows={compact ? 4 : 3}
                 />
 
                 {previewUrl && (
@@ -171,7 +193,7 @@ const PostComposer: FC<PostComposerProps> = ({
                             disabled={isSubmitting}
                         >
                             <Icon name="image" size={16} />
-                            Фото
+                            {compact ? 'Добавить фото' : 'Фото'}
                         </Button>
                         <span
                             className={`${styles.counter} ${
@@ -181,14 +203,22 @@ const PostComposer: FC<PostComposerProps> = ({
                             {length}/{POST_MAX_LENGTH}
                         </span>
                     </div>
-                    <Button
-                        type="submit"
-                        className={styles.submit}
-                        disabled={!canSubmit}
-                        isLoading={isSubmitting}
-                    >
-                        {submitLabel}
-                    </Button>
+
+                    <div className={styles.footerActions}>
+                        {compact && (
+                            <span className={styles.shortcut} aria-hidden="true">
+                                Ctrl + Enter
+                            </span>
+                        )}
+                        <Button
+                            type="submit"
+                            className={styles.submit}
+                            disabled={!canSubmit}
+                            isLoading={isSubmitting}
+                        >
+                            {submitLabel}
+                        </Button>
+                    </div>
                 </div>
             </form>
         </div>
