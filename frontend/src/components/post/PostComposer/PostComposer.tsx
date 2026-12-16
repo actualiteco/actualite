@@ -3,6 +3,7 @@ import { toast } from 'react-toastify';
 import Avatar from '@components/shared/Avatar/Avatar';
 import Button from '@components/shared/Button/Button';
 import Icon from '@components/shared/Icon/Icon';
+import IconButton from '@components/shared/IconButton/IconButton';
 import { PostService } from '@services/PostService';
 import { useAuthStore } from '@stores/useAuthStore';
 import type { Post } from '@models/api.types';
@@ -188,16 +189,38 @@ const PostComposer: FC<PostComposerProps> = ({
             )}
 
             <form ref={formRef} className={styles.form} onSubmit={handleSubmit}>
-                <textarea
-                    ref={textareaRef}
-                    className={styles.textarea}
-                    value={text}
-                    onChange={(event) => setText(event.target.value)}
-                    onKeyDown={handleTextareaKeyDown}
-                    placeholder={placeholder}
-                    aria-label={placeholder}
-                    rows={compact ? 4 : 3}
-                />
+                <div className={styles.textareaWrap}>
+                    <textarea
+                        ref={textareaRef}
+                        className={styles.textarea}
+                        value={text}
+                        onChange={(event) => setText(event.target.value)}
+                        onKeyDown={handleTextareaKeyDown}
+                        placeholder={placeholder}
+                        aria-label={placeholder}
+                        rows={compact ? 4 : 3}
+                    />
+
+                    <input
+                        ref={fileInput}
+                        className={styles.hiddenInput}
+                        type="file"
+                        accept=".jpg,.jpeg,.png,image/jpeg,image/png"
+                        onChange={handleFile}
+                    />
+
+                    <IconButton
+                        label="Прикрепить фото"
+                        title="Прикрепить фото"
+                        variant="ghost"
+                        size="sm"
+                        className={styles.photoButton}
+                        onClick={() => fileInput.current?.click()}
+                        disabled={isSubmitting}
+                    >
+                        <Icon name="image" size={16} />
+                    </IconButton>
+                </div>
 
                 {previewUrl && (
                     <div className={styles.preview}>
@@ -215,41 +238,22 @@ const PostComposer: FC<PostComposerProps> = ({
                 {imageError && <span className={styles.error}>{imageError}</span>}
 
                 <div className={styles.footer}>
-                    <div className={styles.tools}>
-                        <input
-                            ref={fileInput}
-                            className={styles.hiddenInput}
-                            type="file"
-                            accept=".jpg,.jpeg,.png,image/jpeg,image/png"
-                            onChange={handleFile}
-                        />
-                        <Button
-                            variant="outlined"
-                            onClick={() => fileInput.current?.click()}
-                            disabled={isSubmitting}
-                        >
-                            <Icon name="image" size={16} />
-                            {compact ? 'Добавить фото' : 'Фото'}
-                        </Button>
-                        <span
-                            className={`${styles.counter} ${
-                                length >= COUNTER_THRESHOLD ? '' : styles.counterHidden
-                            } ${length > POST_MAX_LENGTH ? styles.counterOver : ''}`}
-                        >
-                            {length}/{POST_MAX_LENGTH}
-                        </span>
-                    </div>
+                    <span
+                        className={`${styles.counter} ${
+                            length >= COUNTER_THRESHOLD ? '' : styles.counterHidden
+                        } ${length > POST_MAX_LENGTH ? styles.counterOver : ''}`}
+                    >
+                        {length}/{POST_MAX_LENGTH}
+                    </span>
 
-                    <div className={styles.footerActions}>
-                        <Button
-                            type="submit"
-                            className={styles.submit}
-                            disabled={!canSubmit}
-                            isLoading={isSubmitting}
-                        >
-                            {submitLabel}
-                        </Button>
-                    </div>
+                    <Button
+                        type="submit"
+                        className={styles.submit}
+                        disabled={!canSubmit}
+                        isLoading={isSubmitting}
+                    >
+                        {submitLabel}
+                    </Button>
                 </div>
             </form>
         </div>
