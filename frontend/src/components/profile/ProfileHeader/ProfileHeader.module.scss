@@ -2,7 +2,7 @@
   display: flex;
   gap: 18px;
   padding-bottom: 16px;
-  border-bottom: 0.2px solid var(--border-color);
+  border-bottom: 1px solid var(--border-color);
 
   @media (max-width: 480px) {
     flex-direction: column;
@@ -23,7 +23,7 @@
 
 .username {
   margin-top: 2px;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--text-secondary);
 }
 
@@ -37,7 +37,7 @@
 
 .email {
   margin-top: 8px;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--text-secondary);
   overflow-wrap: anywhere;
 }
@@ -46,7 +46,7 @@
   display: flex;
   gap: 18px;
   margin-top: 12px;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--text-secondary);
 }
 

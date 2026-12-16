@@ -8,7 +8,7 @@
 .title {
   padding-right: 36px;
   padding-bottom: 18px;
-  border-bottom: 0.2px solid var(--border-color);
+  border-bottom: 1px solid var(--border-color);
   font-family: var(--font-serif);
   font-size: 30px;
   font-weight: 400;
@@ -19,7 +19,7 @@
 
 .hint {
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--text-secondary);
@@ -52,7 +52,7 @@
   justify-content: flex-end;
   gap: 12px;
   padding-top: 18px;
-  border-top: 0.2px solid var(--border-color);
+  border-top: 1px solid var(--border-color);
 }
 
 .note {

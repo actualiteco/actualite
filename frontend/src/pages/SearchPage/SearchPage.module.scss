@@ -3,7 +3,7 @@
     gap: 22px;
     margin-bottom: 14px;
     overflow-x: auto;
-    border-bottom: 0.2px solid var(--border-color);
+    border-bottom: 1px solid var(--border-color);
     scrollbar-width: none;
 
     &::-webkit-scrollbar {
@@ -18,7 +18,7 @@
     background: transparent;
     color: var(--text-secondary);
     font-family: var(--font-mono);
-    font-size: 10px;
+    font-size: 12px;
     letter-spacing: 0.08em;
     text-transform: uppercase;
     white-space: nowrap;
@@ -54,7 +54,7 @@
     margin: 10px 0 0;
     color: var(--text-tertiary);
     font-family: var(--font-mono);
-    font-size: 10px;
+    font-size: 11px;
     letter-spacing: 0.03em;
     line-height: 1.4;
 }
