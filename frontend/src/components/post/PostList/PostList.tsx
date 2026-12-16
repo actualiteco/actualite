@@ -2,6 +2,7 @@ import React, { FC, useEffect, useRef } from 'react';
 import Button from '@components/shared/Button/Button';
 import EmptyState from '@components/shared/EmptyState/EmptyState';
 import PostCard from '@components/post/PostCard/PostCard';
+import PostListSkeleton from './PostListSkeleton';
 import type { Post } from '@models/api.types';
 import styles from './PostList.module.scss';
 
@@ -93,17 +94,7 @@ const PostList: FC<PostListProps> = ({
                 />
             ))}
 
-            {isInitialLoading && (
-                <div
-                    className={styles.skeletonList}
-                    role="status"
-                    aria-label="Загрузка публикаций"
-                >
-                    <div className={styles.skeletonItem} />
-                    <div className={styles.skeletonItem} />
-                    <div className={styles.skeletonItem} />
-                </div>
-            )}
+            {isInitialLoading && <PostListSkeleton />}
 
             {isEmpty &&
                 (compactEmpty ? (

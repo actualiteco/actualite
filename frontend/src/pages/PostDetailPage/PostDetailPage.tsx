@@ -5,6 +5,7 @@ import AppLayout from '@components/layout/AppLayout/AppLayout';
 import PostCard from '@components/post/PostCard/PostCard';
 import PostComposer from '@components/post/PostComposer/PostComposer';
 import PostList from '@components/post/PostList/PostList';
+import PostListSkeleton from '@components/post/PostList/PostListSkeleton';
 import Button from '@components/shared/Button/Button';
 import EmptyState from '@components/shared/EmptyState/EmptyState';
 import { usePaginatedPosts } from '@hooks/usePaginatedPosts';
@@ -76,7 +77,7 @@ const PostDetailPage = () => {
 
     return (
         <AppLayout title={title} showBack>
-            {status === 'loading' && <EmptyState title="Загрузка…" />}
+            {status === 'loading' && <PostListSkeleton />}
 
             {status === 'deleted' && (
                 <EmptyState title="Пост удалён">

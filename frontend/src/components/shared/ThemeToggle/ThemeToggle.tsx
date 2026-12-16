@@ -1,4 +1,5 @@
 import React from 'react';
+import Icon from '@components/shared/Icon/Icon';
 import { useThemeStore } from '@stores/useThemeStore';
 import styles from './ThemeToggle.module.scss';
 
@@ -9,7 +10,9 @@ const ThemeToggle: React.FC = () => {
     return (
         <button className={styles.toggle} onClick={toggleTheme} aria-label="Переключить тему">
             <div className={styles.switch}>
-                <div className={`${styles.slider} ${theme === 'light' ? styles.active : ''}`}></div>
+                <div className={`${styles.slider} ${theme === 'light' ? styles.active : ''}`}>
+                    <Icon name={theme === 'light' ? 'sun' : 'moon'} size={14} className={styles.icon} />
+                </div>
             </div>
         </button>
     );

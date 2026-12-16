@@ -15,6 +15,13 @@
         transform: scale(1.02);
         box-shadow: var(--shadow-lg);
     }
+
+    // На мобильных внизу закреплена панель навигации (60px) —
+    // тумблер поднимаем над ней, иначе перекрывает табы.
+    @media (max-width: 720px) {
+        bottom: calc(60px + 16px);
+        left: 12px;
+    }
 }
 
 .switch {
