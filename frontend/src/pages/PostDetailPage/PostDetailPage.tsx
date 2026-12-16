@@ -80,7 +80,7 @@ const PostDetailPage = () => {
 
     return (
         <AppLayout title={title} showBack>
-            {status === 'loading' && <PostListSkeleton />}
+            {status === 'loading' && <PostListSkeleton count={1} />}
 
             {status === 'deleted' && (
                 <EmptyState title="Пост удалён">

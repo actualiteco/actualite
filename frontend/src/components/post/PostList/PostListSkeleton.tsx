@@ -1,9 +1,13 @@
 import React, { FC } from 'react';
 import styles from './PostList.module.scss';
 
-const PostListSkeleton: FC = () => (
+interface PostListSkeletonProps {
+    count?: number;
+}
+
+const PostListSkeleton: FC<PostListSkeletonProps> = ({ count = 3 }) => (
     <div className={styles.skeletonList} role="status" aria-label="Загрузка публикаций">
-        {[0, 1, 2].map((item) => (
+        {Array.from({ length: count }, (_, item) => (
             <div key={item} className={styles.skeletonItem}>
                 <div className={styles.skeletonAvatar} />
                 <div className={styles.skeletonLines}>

@@ -4,6 +4,7 @@ import { toast } from 'react-toastify';
 import SigninForm from '@components/auth/SigninForm';
 import Button from '@components/shared/Button/Button';
 import Icon from '@components/shared/Icon/Icon';
+import ThemeToggle from '@components/shared/ThemeToggle/ThemeToggle';
 import { useEmailConfirmationCooldown } from '@hooks/useEmailConfirmationCooldown';
 import { useDocumentTitle } from '@hooks/useDocumentTitle';
 import { ApiErrorCode } from '@models/apiErrorCodes';
@@ -291,6 +292,7 @@ const ConfirmEmailPage = () => {
         <div className={styles.container}>
             <div className={styles.brand}>actualite</div>
             {renderContent()}
+            <ThemeToggle />
         </div>
     );
 };

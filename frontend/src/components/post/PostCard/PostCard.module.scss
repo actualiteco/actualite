@@ -105,6 +105,18 @@
   opacity: 1;
 }
 
+.imageError {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  align-self: flex-start;
+  max-width: 100%;
+  padding: 10px 14px;
+  border: 1px solid var(--border-color);
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
 .tags {
   display: flex;
   flex-wrap: wrap;
@@ -170,10 +182,10 @@
   &:hover:not(:disabled) {
     color: var(--error);
   }
+}
 
-  svg {
-    animation: heartPop 300ms ease;
-  }
+.pop svg {
+  animation: heartPop 300ms ease;
 }
 
 @keyframes heartPop {
@@ -193,7 +205,7 @@
     animation: none;
   }
 
-  .liked svg {
+  .pop svg {
     animation: none;
   }
 

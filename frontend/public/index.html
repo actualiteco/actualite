@@ -9,8 +9,7 @@
             content="actualite — блог-платформа для коротких постов: подписывайтесь на авторов, делитесь мыслями, находите аудиторию."
         />
         <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-        <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1b1b1b" />
-        <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f4f2ee" />
+        <meta name="theme-color" content="#1b1b1b" />
         <meta property="og:site_name" content="actualite" />
         <meta property="og:type" content="website" />
         <meta property="og:title" content="actualite" />
@@ -34,6 +33,10 @@
                     }
                 } catch (e) {}
                 document.documentElement.setAttribute('data-theme', theme);
+                var meta = document.querySelector('meta[name="theme-color"]');
+                if (meta) {
+                    meta.setAttribute('content', theme === 'light' ? '#f4f2ee' : '#1b1b1b');
+                }
             })();
         </script>
         <style>

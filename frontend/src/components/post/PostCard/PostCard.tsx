@@ -31,6 +31,9 @@ const PostCard: FC<PostCardProps> = ({
     const [isLikeBusy, setIsLikeBusy] = useState(false);
     const [isDeleting, setIsDeleting] = useState(false);
     const [isImageLoaded, setIsImageLoaded] = useState(false);
+    const [isImageFailed, setIsImageFailed] = useState(false);
+    // Pop-анимация только по действию пользователя, не при монтировании
+    const [isLikePopping, setIsLikePopping] = useState(false);
 
     const authUserId = useAuthStore((state) => state.userId);
     const authAvatarUrl = useAuthStore((state) => state.avatarUrl);
@@ -52,6 +55,9 @@ const PostCard: FC<PostCardProps> = ({
         }
         setIsLikeBusy(true);
         const wasLiked = Boolean(post.is_liked);
+        if (!wasLiked) {
+            setIsLikePopping(true);
+        }
         onChange({
             ...post,
             is_liked: !wasLiked,
@@ -127,20 +133,28 @@ const PostCard: FC<PostCardProps> = ({
                     {post.content}
                 </Link>
 
-                {post.image_url && (
+                {post.image_url && !isImageFailed && (
                     <img
                         className={`${styles.image} ${isImageLoaded ? styles.imageLoaded : ''}`}
                         src={post.image_url}
                         alt="Изображение к посту"
                         loading="lazy"
                         onLoad={() => setIsImageLoaded(true)}
+                        onError={() => setIsImageFailed(true)}
                         ref={(element) => {
                             // Кэшированные картинки могут не дать событие load
-                            if (element?.complete) {
+                            if (element?.complete && element.naturalWidth > 0) {
                                 setIsImageLoaded(true);
                             }
                         }}
                     />
+                )}
+
+                {post.image_url && isImageFailed && (
+                    <div className={styles.imageError} role="img" aria-label="Изображение недоступно">
+                        <Icon name="image" size={16} />
+                        <span>Изображение недоступно</span>
+                    </div>
                 )}
 
                 {post.tags && post.tags.length > 0 && (
@@ -160,11 +174,18 @@ const PostCard: FC<PostCardProps> = ({
                 <div className={styles.actions}>
                     <button
                         type="button"
-                        className={`${styles.action} ${post.is_liked ? styles.liked : ''}`}
+                        className={`${styles.action} ${post.is_liked ? styles.liked : ''} ${
+                            isLikePopping ? styles.pop : ''
+                        }`}
                         onClick={handleLike}
                         disabled={isLikeBusy}
                         aria-pressed={Boolean(post.is_liked)}
                         aria-label={post.is_liked ? 'Убрать лайк' : 'Поставить лайк'}
+                        onAnimationEnd={(event) => {
+                            if (event.animationName.includes('heartPop')) {
+                                setIsLikePopping(false);
+                            }
+                        }}
                     >
                         <Icon name="heart" size={16} filled={Boolean(post.is_liked)} />
                         <span>{post.likes_count ?? 0}</span>

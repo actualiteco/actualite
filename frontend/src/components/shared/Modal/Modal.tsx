@@ -45,10 +45,13 @@ const Modal: FC<ModalProps> = ({ open, onClose, children }) => {
                 (element) => element.offsetParent !== null,
             );
 
-        // Фокус — в первое поле формы (или первый доступный элемент)
-        const firstInput = modal?.querySelector<HTMLElement>('input, textarea, select');
+        // Фокус — в первое видимое поле формы. Первый input в DOM может быть
+        // скрытым (например, file input в EditProfileModal) — берём из отфильтрованного списка
         const focusable = getFocusable();
-        (firstInput ?? focusable[0] ?? modal)?.focus();
+        const firstField = focusable.find((element) =>
+            element.matches('input, textarea, select'),
+        );
+        (firstField ?? focusable[0] ?? modal)?.focus();
 
         const handleKeyDown = (event: KeyboardEvent) => {
             if (event.key === 'Escape') {

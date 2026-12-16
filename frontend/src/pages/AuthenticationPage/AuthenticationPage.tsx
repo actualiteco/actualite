@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import Button from '@components/shared/Button/Button';
 import AuthModal from '@components/auth/AuthModal';
+import ThemeToggle from '@components/shared/ThemeToggle/ThemeToggle';
 import styles from './AuthenticationPage.module.scss';
 
 const AuthenticationPage = () => {
@@ -39,6 +40,8 @@ const AuthenticationPage = () => {
                 handleClose={handleCloseAuthModal}
                 initialMode={isSignup ? 'signup' : 'signin'}
             />
+
+            <ThemeToggle />
         </div>
     );
 };

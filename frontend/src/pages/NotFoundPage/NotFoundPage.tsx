@@ -1,6 +1,7 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import Button from '@components/shared/Button/Button';
+import ThemeToggle from '@components/shared/ThemeToggle/ThemeToggle';
 import { useDocumentTitle } from '@hooks/useDocumentTitle';
 import { RoutePath } from '@router/paths';
 import styles from './NotFoundPage.module.scss';
@@ -21,6 +22,7 @@ const NotFoundPage = () => {
                     На главную
                 </Button>
             </div>
+            <ThemeToggle />
         </div>
     );
 };
