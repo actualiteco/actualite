@@ -9,6 +9,7 @@ import { useAuthStore } from '@stores/useAuthStore';
 import type { Post } from '@models/api.types';
 import { getApiErrorMessage, parseApiError } from '@utils/error.utils';
 import { MB, validateImageFile } from '@utils/file.utils';
+import { fitImageWithinLimit } from '@utils/image.utils';
 import styles from './PostComposer.module.scss';
 
 export const POST_MAX_LENGTH = 280;
@@ -81,7 +82,7 @@ const PostComposer: FC<PostComposerProps> = ({
     };
 
     // Ctrl/Cmd+V: если в буфере изображение — прикрепляем его как вложение
-    const handlePaste = (event: React.ClipboardEvent<HTMLDivElement>) => {
+    const handlePaste = async (event: React.ClipboardEvent<HTMLDivElement>) => {
         const items = Array.from(event.clipboardData?.items ?? []);
         const imageItem = items.find(
             (item) => item.kind === 'file' && item.type.startsWith('image/'),
@@ -106,6 +107,29 @@ const PostComposer: FC<PostComposerProps> = ({
                 file.type === 'image/jpeg' ? 'jpg' : file.type === 'image/png' ? 'png' : '';
             const name = extension ? `clipboard.${extension}` : file.name || 'clipboard';
             file = new File([file], name, { type: file.type });
+        }
+
+        const formatError = validateImageFile(file, Number.MAX_SAFE_INTEGER);
+        if (formatError) {
+            setImage(null);
+            setImageError(formatError);
+            return;
+        }
+
+        // Буфер обмена нередко отдаёт перекодированный PNG, который тяжелее исходного файла:
+        // если не влезает в лимит — ужимаем перед прикреплением
+        if (file.size > POST_IMAGE_MAX_BYTES) {
+            try {
+                file = await fitImageWithinLimit(file, POST_IMAGE_MAX_BYTES);
+            } catch (error) {
+                setImage(null);
+                setImageError(
+                    error instanceof Error
+                        ? error.message
+                        : 'Не удалось обработать изображение',
+                );
+                return;
+            }
         }
 
         const error = validateImageFile(file, POST_IMAGE_MAX_BYTES);
