@@ -12,8 +12,6 @@ const THEME_COLORS: Record<Theme, string> = {
 
 const isTheme = (value: unknown): value is Theme => value === 'dark' || value === 'light';
 
-// Цвет браузерной адресной строки должен следовать теме приложения,
-// а не только системной prefers-color-scheme
 const syncThemeColorMeta = (theme: Theme): void => {
     document
         .querySelector('meta[name="theme-color"]')

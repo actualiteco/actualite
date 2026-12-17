@@ -1,5 +1,4 @@
 :root {
-    // Пространственная шкала
     --space-1: 4px;
     --space-2: 8px;
     --space-3: 12px;
@@ -9,13 +8,11 @@
     --space-7: 48px;
     --space-8: 64px;
 
-    // Движение
     --dur-fast: 120ms;
     --dur-mid: 180ms;
     --dur-slow: 260ms;
     --ease-editorial: cubic-bezier(0.2, 0.7, 0.2, 1);
 
-    // Слои
     --z-sidebar: 50;
     --z-fab: 45;
     --z-toggle: 900;
@@ -26,7 +23,6 @@
     --focus-ring-width: 2px;
 }
 
-// Редакционные типографические миксины
 @mixin eyebrow {
     font-family: var(--font-mono);
     font-size: 11px;

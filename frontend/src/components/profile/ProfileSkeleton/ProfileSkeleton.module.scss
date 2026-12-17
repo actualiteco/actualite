@@ -2,7 +2,7 @@
   display: flex;
   align-items: flex-start;
   gap: 28px;
-  padding: 8px 0 28px;
+  padding: 12px 0 26px;
   border-bottom: 1px solid var(--border-color);
 
   @media (max-width: 560px) {
@@ -18,8 +18,8 @@
 
 .avatar {
   flex-shrink: 0;
-  width: 112px;
-  height: 112px;
+  width: 96px;
+  height: 96px;
 }
 
 .lines {

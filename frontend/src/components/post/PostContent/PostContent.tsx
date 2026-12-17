@@ -26,7 +26,6 @@ const PostContent: FC<PostContentProps> = ({
         if ((event.target as HTMLElement).closest('a')) {
             return;
         }
-        // Не уводим со страницы, если пользователь выделяет текст
         if (window.getSelection()?.toString()) {
             return;
         }

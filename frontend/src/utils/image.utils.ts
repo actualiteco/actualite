@@ -53,10 +53,6 @@ const imageHasTransparency = (image: HTMLImageElement): boolean => {
     }
 };
 
-/**
- * Ужимает изображение до лимита: непрозрачные пережимает в JPEG с уменьшением качества
- * и (при необходимости) размера, прозрачные — уменьшает в PNG.
- */
 export const fitImageWithinLimit = async (file: File, maxBytes: number): Promise<File> => {
     const image = await loadImageElement(file);
     const keepPng = file.type === 'image/png' && imageHasTransparency(image);

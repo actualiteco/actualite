@@ -37,7 +37,6 @@ const AppLayout: FC<AppLayoutProps> = ({ title, showBack = false, children }) =>
         }
     }, [userId, loadProfile]);
 
-    // Приглушаем фоновое свечение в рабочем приложении (активнее — на welcome-экранах)
     useEffect(() => {
         document.documentElement.setAttribute('data-surface', 'app');
 
@@ -58,8 +57,11 @@ const AppLayout: FC<AppLayoutProps> = ({ title, showBack = false, children }) =>
                 return;
             }
 
-            const target = event.target as HTMLElement | null;
-            if (target?.closest('input, textarea, select, [contenteditable="true"]')) {
+            const target = event.target;
+            if (
+                target instanceof HTMLElement &&
+                target.closest('input, textarea, select, [contenteditable="true"]')
+            ) {
                 return;
             }
 
@@ -88,7 +90,7 @@ const AppLayout: FC<AppLayoutProps> = ({ title, showBack = false, children }) =>
     return (
         <div className={styles.layout}>
             <header className={styles.mobileBar}>
-                {showBack ? (
+                {showBack && (
                     <button
                         type="button"
                         className={styles.barBack}
@@ -97,12 +99,14 @@ const AppLayout: FC<AppLayoutProps> = ({ title, showBack = false, children }) =>
                     >
                         <Icon name="arrowLeft" size={18} />
                     </button>
-                ) : (
-                    <span className={styles.barSeal} aria-hidden="true">
-                        a
-                    </span>
                 )}
-                <h1 className={styles.barTitle}>{title}</h1>
+                <Link
+                    to={RoutePath.feed}
+                    className={styles.barBrand}
+                    aria-label="actualite — на главную"
+                >
+                    <Brand size="sm" />
+                </Link>
                 <ThemeToggle variant="icon" />
             </header>
 
@@ -160,8 +164,9 @@ const AppLayout: FC<AppLayoutProps> = ({ title, showBack = false, children }) =>
             </aside>
 
             <main className={styles.main}>
-                <div className={styles.header}>
-                    {showBack && (
+                <h1 className={styles.srOnly}>{title}</h1>
+                {showBack && (
+                    <div className={styles.backRow}>
                         <button
                             type="button"
                             className={styles.back}
@@ -170,9 +175,8 @@ const AppLayout: FC<AppLayoutProps> = ({ title, showBack = false, children }) =>
                         >
                             <Icon name="arrowLeft" size={18} />
                         </button>
-                    )}
-                    <h1 className={styles.title}>{title}</h1>
-                </div>
+                    </div>
+                )}
                 <EmailVerificationBanner />
                 {children}
             </main>

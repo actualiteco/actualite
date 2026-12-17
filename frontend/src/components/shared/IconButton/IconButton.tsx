@@ -2,7 +2,6 @@ import React, { ButtonHTMLAttributes, FC, ReactNode } from 'react';
 import styles from './IconButton.module.scss';
 
 interface IconButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'aria-label'> {
-    /** Доступное имя кнопки (обязательно) */
     label: string;
     variant?: 'ghost' | 'outlined';
     size?: 'sm' | 'md';

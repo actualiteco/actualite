@@ -4,11 +4,6 @@ import { useThemeStore } from '@stores/useThemeStore';
 import styles from './ThemeToggle.module.scss';
 
 interface ThemeToggleProps {
-    /**
-     * floating — квадратная кнопка для страниц без лейаута (auth, 404 и т.п.);
-     * inline — пункт в сайдбаре AppLayout;
-     * icon — иконка в мобильном app bar
-     */
     variant?: 'floating' | 'inline' | 'icon';
 }
 

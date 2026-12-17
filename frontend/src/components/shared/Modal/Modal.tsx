@@ -33,8 +33,6 @@ const Modal: FC<ModalProps> = ({ open, onClose, labelledBy, children }) => {
         const previouslyFocused = document.activeElement as HTMLElement | null;
         const { overflow, paddingRight } = document.body.style;
 
-        // Фон под модалкой не скроллится; ширина скроллбара компенсируется,
-        // чтобы контент не прыгал при открытии
         const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
         document.body.style.overflow = 'hidden';
         if (scrollbarWidth > 0) {
@@ -46,8 +44,6 @@ const Modal: FC<ModalProps> = ({ open, onClose, labelledBy, children }) => {
                 (element) => element.offsetParent !== null,
             );
 
-        // Фокус — в первое видимое поле формы. Первый input в DOM может быть
-        // скрытым (например, file input в EditProfileModal) — берём из отфильтрованного списка
         const focusable = getFocusable();
         const firstField = focusable.find((element) =>
             element.matches('input, textarea, select'),

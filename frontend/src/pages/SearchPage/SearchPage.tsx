@@ -121,7 +121,6 @@ const SearchPage = () => {
             try {
                 localStorage.setItem(RECENT_KEY, JSON.stringify(next));
             } catch {
-                // история поиска — необязательная возможность
             }
 
             return next;

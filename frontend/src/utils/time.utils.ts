@@ -41,7 +41,6 @@ export const formatRelativeTime = (
 const startOfDay = (date: Date): number =>
     new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
 
-/** Заголовок дня для ленты/уведомлений: «Сегодня», «Вчера», «17 декабря» */
 export const formatDayLabel = (iso?: string, now: Date = new Date()): string => {
     if (!iso) {
         return '';
@@ -87,13 +86,3 @@ export const formatFullDate = (iso?: string): string => {
         minute: '2-digit',
     }).format(date);
 };
-
-/** Дата выпуска для колонтитула: «ЧЕТВЕРГ, 17 ДЕКАБРЯ» */
-export const formatIssueDate = (date: Date = new Date()): string =>
-    date
-        .toLocaleDateString('ru-RU', {
-            weekday: 'long',
-            day: 'numeric',
-            month: 'long',
-        })
-        .toUpperCase();

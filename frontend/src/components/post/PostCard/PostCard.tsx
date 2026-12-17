@@ -40,7 +40,6 @@ const PostCard: FC<PostCardProps> = ({
     const [isImageLoaded, setIsImageLoaded] = useState(false);
     const [isImageFailed, setIsImageFailed] = useState(false);
     const [isLightboxOpen, setIsLightboxOpen] = useState(false);
-    // Pop-анимация только по действию пользователя, не при монтировании
     const [isLikePopping, setIsLikePopping] = useState(false);
 
     const authUserId = useAuthStore((state) => state.userId);
@@ -201,7 +200,6 @@ const PostCard: FC<PostCardProps> = ({
                                 onLoad={() => setIsImageLoaded(true)}
                                 onError={() => setIsImageFailed(true)}
                                 ref={(element) => {
-                                    // Кэшированные картинки могут не дать событие load
                                     if (element?.complete && element.naturalWidth > 0) {
                                         setIsImageLoaded(true);
                                     }

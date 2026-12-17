@@ -51,7 +51,6 @@
         color: var(--text-primary);
     }
 
-    // В нижней панели — такой же иконочный пункт, как навигация
     @media (max-width: 720px) {
         width: auto;
         flex: 1;
@@ -82,7 +81,6 @@
 
 .inlineLabel {
     @media (max-width: 720px) {
-        // Текст скрыт визуально, но доступен скринридерам
         position: absolute;
         width: 1px;
         height: 1px;

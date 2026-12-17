@@ -23,8 +23,6 @@ const FeedPage = () => {
 
         initialTick.current = createdTick;
         feed.prepend(lastCreated);
-        // feed намеренно не в зависимостях: подписка только на факт публикации из композера
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [createdTick, lastCreated]);
 
     return (

@@ -19,7 +19,9 @@ export type IconName =
     | 'moon'
     | 'edit'
     | 'link'
-    | 'userPlus';
+    | 'userPlus'
+    | 'flip'
+    | 'rotate';
 
 const ICONS: Record<IconName, ReactNode> = {
     home: <path d="M3.5 10.5 12 3.5l8.5 7V20a.5.5 0 0 1-.5.5h-5v-6h-6v6H4a.5.5 0 0 1-.5-.5z" />,
@@ -112,6 +114,19 @@ const ICONS: Record<IconName, ReactNode> = {
             <circle cx="10" cy="8" r="3.5" />
             <path d="M3.5 20a6.5 6.5 0 0 1 13 0" />
             <path d="M19 8v6M16 11h6" />
+        </>
+    ),
+    flip: (
+        <>
+            <path d="M12 4v16" />
+            <path d="M8.5 8 4 12l4.5 4V8z" />
+            <path d="m15.5 8 4.5 4-4.5 4V8z" />
+        </>
+    ),
+    rotate: (
+        <>
+            <path d="M20 12a8 8 0 1 1-2.4-5.7" />
+            <path d="M20 4v5h-5" />
         </>
     ),
 };

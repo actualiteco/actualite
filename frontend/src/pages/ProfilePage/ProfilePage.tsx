@@ -5,10 +5,10 @@ import { toast } from 'react-toastify';
 import AppLayout from '@components/layout/AppLayout/AppLayout';
 import PostList from '@components/post/PostList/PostList';
 import Button from '@components/shared/Button/Button';
-import ProfileEditModal from '@components/profile/EditProfileModal/EditProfileModal';
 import FollowListModal, {
     type FollowListKind,
 } from '@components/profile/FollowListModal/FollowListModal';
+import ProfileEditor from '@components/profile/ProfileEditor/ProfileEditor';
 import ProfileError from '@components/profile/ProfileError/ProfileError';
 import ProfileHeader from '@components/profile/ProfileHeader/ProfileHeader';
 import ProfileSkeleton from '@components/profile/ProfileSkeleton/ProfileSkeleton';
@@ -58,6 +58,10 @@ const ProfilePage = () => {
             reset();
         };
     }, [id, isOwn, reloadKey, fetchProfile, reset]);
+
+    useEffect(() => {
+        setIsEditing(false);
+    }, [id, isOwn]);
 
     const profileId = profile?.id || undefined;
 
@@ -121,17 +125,26 @@ const ProfilePage = () => {
 
             {status === 'success' && profile && (
                 <>
-                    <ProfileHeader
-                        profile={profile}
-                        isOwn={isOwn}
-                        email={email}
-                        isFollowBusy={isFollowPending}
-                        onEdit={() => setIsEditing(true)}
-                        onToggleFollow={handleToggleFollow}
-                        onShowFollowers={() => setFollowList('followers')}
-                        onShowFollowing={() => setFollowList('following')}
-                        onLogout={isOwn ? handleLogout : undefined}
-                    />
+                    {isOwn && isEditing ? (
+                        <ProfileEditor
+                            profile={profile}
+                            email={email}
+                            onCancel={() => setIsEditing(false)}
+                            onSaved={() => setIsEditing(false)}
+                        />
+                    ) : (
+                        <ProfileHeader
+                            profile={profile}
+                            isOwn={isOwn}
+                            email={email}
+                            isFollowBusy={isFollowPending}
+                            onEdit={() => setIsEditing(true)}
+                            onToggleFollow={handleToggleFollow}
+                            onShowFollowers={() => setFollowList('followers')}
+                            onShowFollowing={() => setFollowList('following')}
+                            onLogout={isOwn ? handleLogout : undefined}
+                        />
+                    )}
 
                     <PostList
                         posts={posts.posts}
@@ -165,15 +178,6 @@ const ProfilePage = () => {
                             onFollowChanged={() => {
                                 followChangedRef.current = true;
                             }}
-                        />
-                    )}
-
-                    {isOwn && (
-                        <ProfileEditModal
-                            open={isEditing}
-                            profile={profile}
-                            onClose={() => setIsEditing(false)}
-                            onSaved={() => setIsEditing(false)}
                         />
                     )}
                 </>

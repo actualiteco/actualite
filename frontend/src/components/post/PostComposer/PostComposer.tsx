@@ -46,7 +46,6 @@ const PostComposer: FC<PostComposerProps> = ({
 
     const authorName = displayName?.trim() || username || 'Вы';
 
-    // Поле растёт вместе с текстом, а не скроллится в окошке фиксированной высоты
     useEffect(() => {
         const element = textareaRef.current;
         if (!element) {
@@ -81,7 +80,6 @@ const PostComposer: FC<PostComposerProps> = ({
         setImage(error ? null : file);
     };
 
-    // Ctrl/Cmd+V: если в буфере изображение — прикрепляем его как вложение
     const handlePaste = async (event: React.ClipboardEvent<HTMLDivElement>) => {
         const items = Array.from(event.clipboardData?.items ?? []);
         const imageItem = items.find(
@@ -99,8 +97,6 @@ const PostComposer: FC<PostComposerProps> = ({
 
         event.preventDefault();
 
-        // У скриншотов из буфера имя может быть без расширения — подставляем по MIME,
-        // чтобы обычная валидация JPG/PNG отработала так же, как для файла из проводника
         let file = pasted;
         if (!/\.(jpe?g|png)$/i.test(file.name)) {
             const extension =
@@ -116,8 +112,6 @@ const PostComposer: FC<PostComposerProps> = ({
             return;
         }
 
-        // Буфер обмена нередко отдаёт перекодированный PNG, который тяжелее исходного файла:
-        // если не влезает в лимит — ужимаем перед прикреплением
         if (file.size > POST_IMAGE_MAX_BYTES) {
             try {
                 file = await fitImageWithinLimit(file, POST_IMAGE_MAX_BYTES);
