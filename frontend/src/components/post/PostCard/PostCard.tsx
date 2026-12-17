@@ -44,17 +44,21 @@ const PostCard: FC<PostCardProps> = ({
 
     const authUserId = useAuthStore((state) => state.userId);
     const authAvatarUrl = useAuthStore((state) => state.avatarUrl);
+    const authUsername = useAuthStore((state) => state.username);
+    const authDisplayName = useAuthStore((state) => state.displayName);
 
     if (!post.id) {
         return null;
     }
     const postId = post.id;
     const isOwn = Boolean(currentUserId) && post.user_id === currentUserId;
-    const authorName = post.display_name || post.username || '';
-    const avatarUrl =
-        authUserId && post.user_id === authUserId
-            ? authAvatarUrl || post.avatar_url
-            : post.avatar_url;
+    const isOwnAuthor = Boolean(authUserId) && post.user_id === authUserId;
+    const postAuthorName = post.display_name || post.username || '';
+    const authorName = isOwnAuthor
+        ? authDisplayName?.trim() || authUsername || postAuthorName
+        : postAuthorName;
+    const authorUsername = isOwnAuthor ? authUsername || post.username : post.username;
+    const avatarUrl = isOwnAuthor ? authAvatarUrl || post.avatar_url : post.avatar_url;
 
     const handleLike = async () => {
         if (isLikeBusy) {
@@ -143,7 +147,9 @@ const PostCard: FC<PostCardProps> = ({
                             ) : (
                                 <span className={styles.author}>{authorName}</span>
                             )}
-                            {post.username && <span className={styles.meta}>@{post.username}</span>}
+                            {authorUsername && (
+                                <span className={styles.meta}>@{authorUsername}</span>
+                            )}
                             <Tooltip content={formatFullDate(post.created_at)}>
                                 <Link
                                     to={getPostPath(postId)}
