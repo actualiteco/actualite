@@ -30,10 +30,15 @@
         color var(--dur-fast) ease,
         border-color var(--dur-fast) ease;
 
-    &:hover {
+    &:hover:not(:disabled) {
         background: var(--text-primary);
         color: var(--bg-primary);
         border-color: var(--text-primary);
+    }
+
+    &:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
     }
 
     @media (max-width: 720px) {

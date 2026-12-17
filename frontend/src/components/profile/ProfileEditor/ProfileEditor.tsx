@@ -32,6 +32,12 @@ interface ProfileFormValues {
     status: string;
 }
 
+interface PendingAvatar {
+    blob: Blob;
+    fileName: string;
+    previewUrl: string;
+}
+
 const toValues = (profile: Profile): ProfileFormValues => ({
     displayName: getDisplayName(profile),
     username: profile.username,
@@ -66,8 +72,8 @@ const ProfileEditor: FC<ProfileEditorProps> = ({ profile, email, onCancel, onSav
     const uploadAvatar = useProfileStore((state) => state.uploadAvatar);
 
     const [cropFile, setCropFile] = useState<File | null>(null);
+    const [pendingAvatar, setPendingAvatar] = useState<PendingAvatar | null>(null);
     const [avatarError, setAvatarError] = useState<string | null>(null);
-    const [isAvatarSaving, setIsAvatarSaving] = useState(false);
 
     const fileInput = useRef<HTMLInputElement>(null);
     const statusRef = useRef<HTMLTextAreaElement>(null);
@@ -75,34 +81,61 @@ const ProfileEditor: FC<ProfileEditorProps> = ({ profile, email, onCancel, onSav
 
     const initial = toValues(profile);
 
+    useEffect(() => {
+        if (!pendingAvatar) {
+            return undefined;
+        }
+
+        return () => URL.revokeObjectURL(pendingAvatar.previewUrl);
+    }, [pendingAvatar]);
+
     const formik = useFormik<ProfileFormValues>({
         initialValues: initial,
         validationSchema: profileSchema,
         onSubmit: async (values) => {
             const changes = buildChanges(values, initial);
+            const hasTextChanges = Object.keys(changes).length > 0;
+            const avatar = pendingAvatar;
 
-            if (Object.keys(changes).length === 0) {
+            if (!hasTextChanges && !avatar) {
                 onCancel();
                 return;
             }
 
-            try {
-                const updated = await updateProfile(changes);
-                toast.success('Профиль обновлён');
-                onSaved(updated);
-            } catch (error) {
-                if (parseApiError(error).code === ApiErrorCode.UsernameAlreadyUsed) {
-                    formik.setFieldError('username', 'Никнейм занят');
-                } else {
-                    toast.error(
-                        getApiErrorMessage(error, 'Не удалось сохранить профиль'),
-                    );
+            if (avatar) {
+                try {
+                    await uploadAvatar(avatar.blob, avatar.fileName);
+                    setPendingAvatar(null);
+                } catch (error) {
+                    toast.error(getApiErrorMessage(error, 'Не удалось загрузить аватар'));
+                    return;
                 }
             }
+
+            if (hasTextChanges) {
+                try {
+                    const updated = await updateProfile(changes);
+                    toast.success('Профиль обновлён');
+                    onSaved(updated);
+                } catch (error) {
+                    if (parseApiError(error).code === ApiErrorCode.UsernameAlreadyUsed) {
+                        formik.setFieldError('username', 'Никнейм занят');
+                    } else {
+                        toast.error(
+                            getApiErrorMessage(error, 'Не удалось сохранить профиль'),
+                        );
+                    }
+                }
+                return;
+            }
+
+            toast.success('Аватар обновлён');
+            onSaved(useProfileStore.getState().profile ?? profile);
         },
     });
 
-    const hasChanges = Object.keys(buildChanges(formik.values, initial)).length > 0;
+    const hasTextChanges = Object.keys(buildChanges(formik.values, initial)).length > 0;
+    const hasChanges = hasTextChanges || Boolean(pendingAvatar);
     const disabled = !hasChanges || !formik.isValid || formik.isSubmitting;
     const statusLength = charCount(formik.values.status);
 
@@ -182,17 +215,11 @@ const ProfileEditor: FC<ProfileEditorProps> = ({ profile, email, onCancel, onSav
         }
     };
 
-    const handleAvatarConfirm = async (blob: Blob, fileName: string) => {
-        setIsAvatarSaving(true);
-        try {
-            await uploadAvatar(blob, fileName);
-            toast.success('Аватар обновлён');
-            setCropFile(null);
-        } catch (error) {
-            toast.error(getApiErrorMessage(error, 'Не удалось загрузить аватар'));
-        } finally {
-            setIsAvatarSaving(false);
-        }
+    const handleAvatarConfirm = (blob: Blob, fileName: string) => {
+        const previewUrl = URL.createObjectURL(blob);
+        setPendingAvatar({ blob, fileName, previewUrl });
+        setAvatarError(null);
+        setCropFile(null);
     };
 
     const handleFormKeyDown = (event: React.KeyboardEvent<HTMLFormElement>) => {
@@ -208,7 +235,7 @@ const ProfileEditor: FC<ProfileEditorProps> = ({ profile, email, onCancel, onSav
                 <div className={styles.avatarColumn}>
                     <div className={styles.avatarWrap}>
                         <Avatar
-                            url={profile.avatarUrl}
+                            url={pendingAvatar?.previewUrl || profile.avatarUrl}
                             name={getDisplayName(profile)}
                             size={96}
                         />
@@ -225,6 +252,7 @@ const ProfileEditor: FC<ProfileEditorProps> = ({ profile, email, onCancel, onSav
                             onClick={() => fileInput.current?.click()}
                             aria-label="Сменить фото"
                             title="Сменить фото"
+                            disabled={formik.isSubmitting}
                         >
                             <Icon name="image" size={16} />
                         </button>
@@ -376,7 +404,7 @@ const ProfileEditor: FC<ProfileEditorProps> = ({ profile, email, onCancel, onSav
 
             <AvatarCropModal
                 file={cropFile}
-                isSaving={isAvatarSaving}
+                isSaving={false}
                 onCancel={() => setCropFile(null)}
                 onConfirm={handleAvatarConfirm}
             />
