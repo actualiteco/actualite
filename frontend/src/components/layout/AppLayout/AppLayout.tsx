@@ -3,7 +3,6 @@ import { NavLink, Link, useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { useUnreadNotifications } from '@hooks/useUnreadNotifications';
 import { useAuthStore } from '@stores/useAuthStore';
-import { useComposeStore } from '@stores/useComposeStore';
 import EmailVerificationBanner from '@components/auth/EmailVerificationBanner/EmailVerificationBanner';
 import { useNotificationStore } from '@stores/useNotificationStore';
 import Brand from '@components/shared/Brand/Brand';
@@ -27,7 +26,6 @@ const AppLayout: FC<AppLayoutProps> = ({ title, showBack = false, children }) =>
     const userId = useAuthStore((state) => state.userId);
     const loadProfile = useAuthStore((state) => state.loadProfile);
     const unreadCount = useNotificationStore((state) => state.unreadCount);
-    const openCompose = useComposeStore((state) => state.open);
 
     useUnreadNotifications(Boolean(userId));
 
@@ -47,13 +45,7 @@ const AppLayout: FC<AppLayoutProps> = ({ title, showBack = false, children }) =>
 
     useEffect(() => {
         const onKeyDown = (event: KeyboardEvent) => {
-            if (
-                event.defaultPrevented ||
-                event.ctrlKey ||
-                event.metaKey ||
-                event.altKey ||
-                useComposeStore.getState().isOpen
-            ) {
+            if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) {
                 return;
             }
 
@@ -68,19 +60,13 @@ const AppLayout: FC<AppLayoutProps> = ({ title, showBack = false, children }) =>
             if (event.code === 'Slash') {
                 event.preventDefault();
                 navigate(RoutePath.search);
-                return;
-            }
-
-            if (event.code === 'KeyC') {
-                event.preventDefault();
-                openCompose();
             }
         };
 
         window.addEventListener('keydown', onKeyDown);
 
         return () => window.removeEventListener('keydown', onKeyDown);
-    }, [navigate, openCompose]);
+    }, [navigate]);
 
     const handleLogout = () => {
         logout();
@@ -114,11 +100,6 @@ const AppLayout: FC<AppLayoutProps> = ({ title, showBack = false, children }) =>
                 <Link to={RoutePath.feed} className={styles.brandLink} aria-label="actualite — на главную">
                     <Brand size="md" />
                 </Link>
-
-                <button type="button" className={styles.composeButton} onClick={openCompose}>
-                    <Icon name="edit" size={16} />
-                    <span>Написать</span>
-                </button>
 
                 <nav className={styles.nav}>
                     <NavLink to={RoutePath.feed} end className={navClass}>
@@ -185,15 +166,6 @@ const AppLayout: FC<AppLayoutProps> = ({ title, showBack = false, children }) =>
                 <h2 className={styles.asideTitle}>Актуальное</h2>
                 <p className={styles.asideText}>Здесь появятся популярные темы и хэштеги.</p>
             </aside>
-
-            <button
-                type="button"
-                className={styles.fab}
-                onClick={openCompose}
-                aria-label="Написать пост"
-            >
-                <Icon name="edit" size={22} />
-            </button>
         </div>
     );
 };

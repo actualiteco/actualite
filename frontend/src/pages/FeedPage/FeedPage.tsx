@@ -1,32 +1,26 @@
-import React, { useEffect, useRef } from 'react';
+import React from 'react';
 import AppLayout from '@components/layout/AppLayout/AppLayout';
+import PostComposer from '@components/post/PostComposer/PostComposer';
 import PostList from '@components/post/PostList/PostList';
 import { useDocumentTitle } from '@hooks/useDocumentTitle';
 import { usePaginatedPosts } from '@hooks/usePaginatedPosts';
 import { PostService } from '@services/PostService';
 import { useAuthStore } from '@stores/useAuthStore';
-import { useComposeStore } from '@stores/useComposeStore';
 
 const FeedPage = () => {
     const userId = useAuthStore((state) => state.userId);
     const feed = usePaginatedPosts(PostService.getFeed, undefined);
-    const lastCreated = useComposeStore((state) => state.lastCreated);
-    const createdTick = useComposeStore((state) => state.createdTick);
-    const initialTick = useRef(createdTick);
 
     useDocumentTitle('Главная');
 
-    useEffect(() => {
-        if (createdTick <= initialTick.current || !lastCreated) {
-            return;
-        }
-
-        initialTick.current = createdTick;
-        feed.prepend(lastCreated);
-    }, [createdTick, lastCreated]);
-
     return (
         <AppLayout title="Главная">
+            <PostComposer
+                placeholder="Поделитесь мыслью…"
+                submitLabel="Опубликовать"
+                compact
+                onCreated={feed.prepend}
+            />
             <PostList
                 posts={feed.posts}
                 isLoading={feed.isLoading}

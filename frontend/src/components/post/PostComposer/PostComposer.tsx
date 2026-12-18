@@ -216,7 +216,7 @@ const PostComposer: FC<PostComposerProps> = ({
                         onKeyDown={handleTextareaKeyDown}
                         placeholder={placeholder}
                         aria-label={placeholder}
-                        rows={compact ? 4 : 3}
+                        rows={compact ? 2 : 3}
                     />
 
                     <input
@@ -227,17 +227,19 @@ const PostComposer: FC<PostComposerProps> = ({
                         onChange={handleFile}
                     />
 
-                    <IconButton
-                        label="Прикрепить фото"
-                        title="Прикрепить фото"
-                        variant="ghost"
-                        size="sm"
-                        className={styles.photoButton}
-                        onClick={() => fileInput.current?.click()}
-                        disabled={isSubmitting}
-                    >
-                        <Icon name="image" size={16} />
-                    </IconButton>
+                    {!compact && (
+                        <IconButton
+                            label="Прикрепить фото"
+                            title="Прикрепить фото"
+                            variant="ghost"
+                            size="sm"
+                            className={styles.photoButton}
+                            onClick={() => fileInput.current?.click()}
+                            disabled={isSubmitting}
+                        >
+                            <Icon name="image" size={16} />
+                        </IconButton>
+                    )}
                 </div>
 
                 {previewUrl && (
@@ -256,13 +258,37 @@ const PostComposer: FC<PostComposerProps> = ({
                 {imageError && <span className={styles.error}>{imageError}</span>}
 
                 <div className={styles.footer}>
-                    <span
-                        className={`${styles.counter} ${
-                            length >= COUNTER_THRESHOLD ? '' : styles.counterHidden
-                        } ${length > POST_MAX_LENGTH ? styles.counterOver : ''}`}
-                    >
-                        {length}/{POST_MAX_LENGTH}
-                    </span>
+                    {compact ? (
+                        <div className={styles.footerTools}>
+                            <IconButton
+                                label="Прикрепить фото"
+                                title="Прикрепить фото"
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => fileInput.current?.click()}
+                                disabled={isSubmitting}
+                            >
+                                <Icon name="image" size={16} />
+                            </IconButton>
+                            {length >= COUNTER_THRESHOLD && (
+                                <span
+                                    className={`${styles.counter} ${
+                                        length > POST_MAX_LENGTH ? styles.counterOver : ''
+                                    }`}
+                                >
+                                    {length}/{POST_MAX_LENGTH}
+                                </span>
+                            )}
+                        </div>
+                    ) : (
+                        <span
+                            className={`${styles.counter} ${
+                                length >= COUNTER_THRESHOLD ? '' : styles.counterHidden
+                            } ${length > POST_MAX_LENGTH ? styles.counterOver : ''}`}
+                        >
+                            {length}/{POST_MAX_LENGTH}
+                        </span>
+                    )}
 
                     <Button
                         type="submit"

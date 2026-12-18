@@ -1,4 +1,4 @@
-import React, { FC, useState } from 'react';
+import React, { FC, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import PostActionsMenu from '@components/post/PostActionsMenu/PostActionsMenu';
@@ -26,6 +26,37 @@ interface PostCardProps {
     onDeleted: (postId: string) => void;
 }
 
+const parentUsernameCache = new Map<string, string | null>();
+const parentUsernameRequests = new Map<string, Promise<string | null>>();
+
+const fetchParentUsername = (parentId: string): Promise<string | null> => {
+    if (parentUsernameCache.has(parentId)) {
+        return Promise.resolve(parentUsernameCache.get(parentId) ?? null);
+    }
+
+    const pending = parentUsernameRequests.get(parentId);
+    if (pending) {
+        return pending;
+    }
+
+    const request = PostService.getById(parentId)
+        .then((parent) => {
+            const username = parent.username || null;
+            parentUsernameCache.set(parentId, username);
+            return username;
+        })
+        .catch(() => {
+            parentUsernameCache.set(parentId, null);
+            return null;
+        })
+        .finally(() => {
+            parentUsernameRequests.delete(parentId);
+        });
+
+    parentUsernameRequests.set(parentId, request);
+    return request;
+};
+
 const PostCard: FC<PostCardProps> = ({
     post,
     currentUserId,
@@ -41,6 +72,35 @@ const PostCard: FC<PostCardProps> = ({
     const [isImageFailed, setIsImageFailed] = useState(false);
     const [isLightboxOpen, setIsLightboxOpen] = useState(false);
     const [isLikePopping, setIsLikePopping] = useState(false);
+    const [parentUsername, setParentUsername] = useState<string | null>(() =>
+        post.parent_id ? parentUsernameCache.get(post.parent_id) ?? null : null,
+    );
+
+    useEffect(() => {
+        const parentId = post.parent_id;
+
+        if (!showParentLink || !parentId) {
+            setParentUsername(null);
+            return undefined;
+        }
+
+        if (parentUsernameCache.has(parentId)) {
+            setParentUsername(parentUsernameCache.get(parentId) ?? null);
+            return undefined;
+        }
+
+        let cancelled = false;
+
+        fetchParentUsername(parentId).then((username) => {
+            if (!cancelled) {
+                setParentUsername(username);
+            }
+        });
+
+        return () => {
+            cancelled = true;
+        };
+    }, [showParentLink, post.parent_id]);
 
     const authUserId = useAuthStore((state) => state.userId);
     const authAvatarUrl = useAuthStore((state) => state.avatarUrl);
@@ -178,7 +238,11 @@ const PostCard: FC<PostCardProps> = ({
                             viewTransition
                         >
                             <Icon name="reply" size={12} />
-                            <span>В ответ на пост: "{parentPreview}"</span>
+                            <span>
+                                {parentUsername
+                                    ? `В ответ @${parentUsername}: "${parentPreview}"`
+                                    : `В ответ на пост: "${parentPreview}"`}
+                            </span>
                         </Link>
                     )}
 
