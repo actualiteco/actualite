@@ -10,6 +10,7 @@ import { ProfileService } from '@services/ProfileService';
 import { useProfileStore } from '@stores/useProfileStore';
 import { getApiErrorMessage, parseApiError } from '@utils/error.utils';
 import { validateImageFile } from '@utils/file.utils';
+import { pluralizeRu } from '@utils/string.utils';
 import { charCount } from '@utils/validators.utils';
 import AvatarCropModal, { AVATAR_MAX_BYTES } from '../AvatarCropModal/AvatarCropModal';
 import base from '../ProfileHeader/ProfileHeader.module.scss';
@@ -229,6 +230,17 @@ const ProfileEditor: FC<ProfileEditorProps> = ({ profile, email, onCancel, onSav
         }
     };
 
+    const followersLabel = pluralizeRu(profile.followersCount, [
+        'подписчик',
+        'подписчика',
+        'подписчиков',
+    ]);
+    const followingLabel = pluralizeRu(profile.followingCount, [
+        'подписка',
+        'подписки',
+        'подписок',
+    ]);
+
     return (
         <>
             <section className={base.header}>
@@ -389,11 +401,11 @@ const ProfileEditor: FC<ProfileEditorProps> = ({ profile, email, onCancel, onSav
                         <div className={base.counters}>
                             <span className={base.counter}>
                                 <strong>{profile.followersCount}</strong>
-                                <span>подписчиков</span>
+                                <span>{followersLabel}</span>
                             </span>
                             <span className={base.counter}>
                                 <strong>{profile.followingCount}</strong>
-                                <span>подписок</span>
+                                <span>{followingLabel}</span>
                             </span>
                         </div>
 

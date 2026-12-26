@@ -37,3 +37,19 @@ export const truncate = (text: string, max: number): string => {
     if (text.length <= max) return text;
     return text.slice(0, max).trimEnd() + '…';
 };
+
+export const pluralizeRu = (count: number, forms: [string, string, string]): string => {
+    const value = Math.abs(count);
+    const mod10 = value % 10;
+    const mod100 = value % 100;
+
+    if (mod10 === 1 && mod100 !== 11) {
+        return forms[0];
+    }
+
+    if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) {
+        return forms[1];
+    }
+
+    return forms[2];
+};
