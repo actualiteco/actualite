@@ -15,7 +15,6 @@ import { RoutePath, getPostPath } from '@router/paths';
 import { useAuthStore } from '@stores/useAuthStore';
 import type { Post } from '@models/api.types';
 import { parseApiError } from '@utils/error.utils';
-import styles from './PostDetailPage.module.scss';
 
 type Status = 'loading' | 'ready' | 'deleted' | 'error';
 
@@ -114,11 +113,6 @@ const PostDetailPage = () => {
                         parentContent={post.content}
                         onCreated={replies.prepend}
                     />
-                    {replies.posts.length > 0 && (
-                        <div className={styles.repliesHeader}>
-                            <span>Ответы</span>
-                        </div>
-                    )}
                     <PostList
                         posts={replies.posts}
                         isLoading={replies.isLoading}

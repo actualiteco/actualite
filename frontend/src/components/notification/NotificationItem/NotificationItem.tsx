@@ -9,6 +9,7 @@ import styles from './NotificationItem.module.scss';
 interface NotificationItemProps {
     notification: Notification;
     isUnread: boolean;
+    hideBottomBorder?: boolean;
 }
 
 const TYPE_ICONS: Record<NotificationType, IconName> = {
@@ -17,9 +18,15 @@ const TYPE_ICONS: Record<NotificationType, IconName> = {
     comment: 'comment',
 };
 
-const NotificationItem: FC<NotificationItemProps> = ({ notification, isUnread }) => {
+const NotificationItem: FC<NotificationItemProps> = ({
+    notification,
+    isUnread,
+    hideBottomBorder = false,
+}) => {
     const name = notification.displayName?.trim() || notification.username;
-    const className = `${styles.item} ${isUnread ? styles.unread : ''}`;
+    const className = `${styles.item} ${isUnread ? styles.unread : ''} ${
+        hideBottomBorder ? styles.itemNoBorder : ''
+    }`;
 
     const content = (
         <>

@@ -323,8 +323,24 @@ const SearchPage = () => {
         : isPostsTab
           ? hasHashtags
           : Boolean(textQuery);
-    const showLiveHint = !hasActiveQuery && !activeError;
     const recentForTab = recent.filter((item) => item.tab === tab);
+
+    const clearRecentForTab = useCallback(() => {
+        setRecent((prev) => {
+            const next = prev.filter((item) => item.tab !== tab);
+
+            try {
+                if (next.length > 0) {
+                    localStorage.setItem(RECENT_KEY, JSON.stringify(next));
+                } else {
+                    localStorage.removeItem(RECENT_KEY);
+                }
+            } catch {
+            }
+
+            return next;
+        });
+    }, [tab]);
 
     const applyRecentQuery = (value: string) => {
         if (isUsersTab) {
@@ -429,28 +445,31 @@ const SearchPage = () => {
                 />
             </form>
 
-            {showLiveHint && (
-                <div className={styles.emptyState}>
-                    <p className={styles.liveHint}>
-                        Начните вводить — результаты появятся сразу.
-                    </p>
-                    {recentForTab.length > 0 && (
-                        <div className={styles.recent}>
-                            <span className={styles.recentLabel}>Недавние запросы</span>
-                            <div className={styles.recentList}>
-                                {recentForTab.map((item) => (
-                                    <button
-                                        key={item.query}
-                                        type="button"
-                                        className={styles.recentChip}
-                                        onClick={() => applyRecentQuery(item.query)}
-                                    >
-                                        {item.query}
-                                    </button>
-                                ))}
-                            </div>
-                        </div>
-                    )}
+            {!hasActiveQuery && !activeError && recentForTab.length > 0 && (
+                <div className={styles.recent}>
+                    <div className={styles.recentHeader}>
+                        <span className={styles.recentLabel}>Недавние запросы</span>
+                        <button
+                            type="button"
+                            className={styles.recentClear}
+                            onClick={clearRecentForTab}
+                            aria-label="Очистить недавние запросы"
+                        >
+                            Очистить
+                        </button>
+                    </div>
+                    <div className={styles.recentList}>
+                        {recentForTab.map((item) => (
+                            <button
+                                key={item.query}
+                                type="button"
+                                className={styles.recentChip}
+                                onClick={() => applyRecentQuery(item.query)}
+                            >
+                                {item.query}
+                            </button>
+                        ))}
+                    </div>
                 </div>
             )}
 

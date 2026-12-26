@@ -79,15 +79,19 @@ const NotificationList: FC<NotificationListProps> = ({
 
     return (
         <div>
-            {groups.map((group) => (
+            {groups.map((group, groupIndex) => (
                 <div key={group.key || group.items[0].id} className={styles.group}>
-                    <DateSeparator iso={group.items[0].createdAt} />
+                    <DateSeparator iso={group.items[0].createdAt} compact />
                     <ul className={styles.list} aria-label="Уведомления">
-                        {group.items.map((notification) => (
+                        {group.items.map((notification, itemIndex) => (
                             <li key={notification.id} className={styles.listItem}>
                                 <NotificationItem
                                     notification={notification}
                                     isUnread={unreadIds.has(notification.id)}
+                                    hideBottomBorder={
+                                        itemIndex === group.items.length - 1 &&
+                                        groupIndex < groups.length - 1
+                                    }
                                 />
                             </li>
                         ))}

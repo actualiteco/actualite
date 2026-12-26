@@ -119,7 +119,7 @@ const PostList: FC<PostListProps> = ({
                     currentUserId={currentUserId}
                     showParentLink={showParentLink}
                     highlight={highlight}
-                    hideBottomBorder={hideBottomBorder}
+                    hideBottomBorder={threaded || hideBottomBorder}
                     onChange={onPostChange}
                     onDeleted={onPostDeleted}
                 />

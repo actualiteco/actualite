@@ -4,9 +4,10 @@ import styles from './DateSeparator.module.scss';
 
 interface DateSeparatorProps {
     iso?: string;
+    compact?: boolean;
 }
 
-const DateSeparator: FC<DateSeparatorProps> = ({ iso }) => {
+const DateSeparator: FC<DateSeparatorProps> = ({ iso, compact = false }) => {
     const label = formatDayLabel(iso);
 
     if (!label) {
@@ -14,7 +15,10 @@ const DateSeparator: FC<DateSeparatorProps> = ({ iso }) => {
     }
 
     return (
-        <div className={styles.separator} role="separator">
+        <div
+            className={`${styles.separator} ${compact ? styles.compact : ''}`}
+            role="separator"
+        >
             <span className={styles.label}>{label}</span>
         </div>
     );

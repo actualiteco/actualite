@@ -14,6 +14,10 @@
     }
 }
 
+.itemNoBorder {
+    border-bottom-color: transparent;
+}
+
 .unread {
     background: var(--accent-ink-soft);
     box-shadow: inset 2px 0 0 var(--accent-ink);
