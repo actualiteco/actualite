@@ -99,9 +99,16 @@ const PostList: FC<PostListProps> = ({
     const isInitialLoading = isLoading && !loadedOnce && posts.length === 0;
     let lastDay = '';
 
-    const cards = posts.map((post) => {
+    const cards = posts.map((post, index) => {
         const currentDay = dayKey(post.created_at);
         const showSeparator = groupByDay && currentDay !== '' && currentDay !== lastDay;
+        const nextPost = posts[index + 1];
+        const nextDay = nextPost ? dayKey(nextPost.created_at) : '';
+        const hideBottomBorder =
+            groupByDay &&
+            currentDay !== '' &&
+            nextDay !== '' &&
+            nextDay !== currentDay;
         lastDay = currentDay;
 
         return (
@@ -112,6 +119,7 @@ const PostList: FC<PostListProps> = ({
                     currentUserId={currentUserId}
                     showParentLink={showParentLink}
                     highlight={highlight}
+                    hideBottomBorder={hideBottomBorder}
                     onChange={onPostChange}
                     onDeleted={onPostDeleted}
                 />

@@ -22,6 +22,7 @@ interface PostCardProps {
     showParentLink?: boolean;
     highlight?: string;
     variant?: 'feed' | 'article';
+    hideBottomBorder?: boolean;
     onChange: (post: Post) => void;
     onDeleted: (postId: string) => void;
 }
@@ -63,6 +64,7 @@ const PostCard: FC<PostCardProps> = ({
     showParentLink = false,
     highlight,
     variant = 'feed',
+    hideBottomBorder = false,
     onChange,
     onDeleted,
 }) => {
@@ -180,7 +182,11 @@ const PostCard: FC<PostCardProps> = ({
 
     return (
         <>
-            <article className={`${styles.card} ${variant === 'article' ? styles.cardArticle : ''}`}>
+            <article
+                className={`${styles.card} ${
+                    variant === 'article' ? styles.cardArticle : ''
+                } ${hideBottomBorder ? styles.cardNoBorder : ''}`}
+            >
                 {post.user_id ? (
                     <Link
                         to={getProfilePath(post.user_id)}
