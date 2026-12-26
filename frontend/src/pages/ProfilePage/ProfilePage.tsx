@@ -162,7 +162,6 @@ const ProfilePage = () => {
                             ) : undefined
                         }
                         showParentLink
-                        groupByDay
                         onLoadMore={posts.loadMore}
                         onPostChange={posts.update}
                         onPostDeleted={posts.remove}

@@ -28,7 +28,6 @@ const FeedPage = () => {
                 hasMore={feed.hasMore}
                 loadedOnce={feed.loadedOnce}
                 currentUserId={userId}
-                groupByDay
                 emptyTitle="Пока здесь пусто"
                 emptyText="Подпишитесь на авторов или опубликуйте первый пост."
                 showParentLink

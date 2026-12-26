@@ -1,6 +1,5 @@
 import React, { FC, ReactNode, useEffect, useRef } from 'react';
 import Button from '@components/shared/Button/Button';
-import DateSeparator from '@components/shared/DateSeparator/DateSeparator';
 import EmptyState from '@components/shared/EmptyState/EmptyState';
 import PostCard from '@components/post/PostCard/PostCard';
 import PostListSkeleton from './PostListSkeleton';
@@ -20,21 +19,12 @@ interface PostListProps {
     emptyAction?: ReactNode;
     compactEmpty?: boolean;
     showParentLink?: boolean;
-    groupByDay?: boolean;
     threaded?: boolean;
     highlight?: string;
     onLoadMore: () => void;
     onPostChange: (post: Post) => void;
     onPostDeleted: (postId: string) => void;
 }
-
-const dayKey = (iso?: string): string => {
-    if (!iso) {
-        return '';
-    }
-    const date = new Date(iso);
-    return Number.isNaN(date.getTime()) ? '' : date.toDateString();
-};
 
 const Sentinel: FC<{
     onVisible: () => void;
@@ -88,7 +78,6 @@ const PostList: FC<PostListProps> = ({
     emptyAction,
     compactEmpty = false,
     showParentLink = false,
-    groupByDay = false,
     threaded = false,
     highlight,
     onLoadMore,
@@ -97,35 +86,19 @@ const PostList: FC<PostListProps> = ({
 }) => {
     const isEmpty = loadedOnce && posts.length === 0;
     const isInitialLoading = isLoading && !loadedOnce && posts.length === 0;
-    let lastDay = '';
 
-    const cards = posts.map((post, index) => {
-        const currentDay = dayKey(post.created_at);
-        const showSeparator = groupByDay && currentDay !== '' && currentDay !== lastDay;
-        const nextPost = posts[index + 1];
-        const nextDay = nextPost ? dayKey(nextPost.created_at) : '';
-        const hideBottomBorder =
-            groupByDay &&
-            currentDay !== '' &&
-            nextDay !== '' &&
-            nextDay !== currentDay;
-        lastDay = currentDay;
-
-        return (
-            <React.Fragment key={post.id}>
-                {showSeparator && <DateSeparator iso={post.created_at} />}
-                <PostCard
-                    post={post}
-                    currentUserId={currentUserId}
-                    showParentLink={showParentLink}
-                    highlight={highlight}
-                    hideBottomBorder={threaded || hideBottomBorder}
-                    onChange={onPostChange}
-                    onDeleted={onPostDeleted}
-                />
-            </React.Fragment>
-        );
-    });
+    const cards = posts.map((post) => (
+        <PostCard
+            key={post.id}
+            post={post}
+            currentUserId={currentUserId}
+            showParentLink={showParentLink}
+            highlight={highlight}
+            hideBottomBorder={threaded}
+            onChange={onPostChange}
+            onDeleted={onPostDeleted}
+        />
+    ));
 
     return (
         <div>
