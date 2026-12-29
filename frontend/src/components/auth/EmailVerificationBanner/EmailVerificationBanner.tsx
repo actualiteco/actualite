@@ -47,9 +47,14 @@ const EmailVerificationBanner: FC = () => {
     return (
         <div className={styles.banner} role="status">
             <p className={styles.text}>
-                <strong className={styles.title}>Подтвердите почту.</strong> Без этого нельзя
-                публиковать посты и менять профиль
-                {email ? ` — письмо придёт на ${email}` : ''}.
+                <strong className={styles.title}>Подтвердите почту.</strong>{' '}
+                <span className={styles.longText}>
+                    Без этого нельзя публиковать посты и менять профиль
+                    {email ? ` — письмо придёт на ${email}` : ''}.
+                </span>
+                <span className={styles.shortText}>
+                    Без этого нельзя публиковать и менять профиль.
+                </span>
             </p>
             <Button
                 variant="outlined"

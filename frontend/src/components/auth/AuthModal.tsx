@@ -24,7 +24,7 @@ const AuthModal: React.FC<AuthModalProps> = ({ open, handleClose, initialMode = 
     }, [open, initialMode]);
 
     return (
-        <Modal open={open} onClose={handleClose}>
+        <Modal open={open} onClose={handleClose} labelledBy="auth-modal-title">
             <div className={styles.modalContent}>
                 {mode === 'signup' && <SignupForm />}
                 {mode === 'signin' && <SigninForm onForgotPassword={() => setMode('forgot')} />}

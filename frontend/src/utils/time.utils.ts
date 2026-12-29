@@ -37,3 +37,52 @@ export const formatRelativeTime = (
         year: 'numeric',
     });
 };
+
+const startOfDay = (date: Date): number =>
+    new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
+
+export const formatDayLabel = (iso?: string, now: Date = new Date()): string => {
+    if (!iso) {
+        return '';
+    }
+
+    const date = new Date(iso);
+    if (Number.isNaN(date.getTime())) {
+        return '';
+    }
+
+    const diffDays = Math.round((startOfDay(now) - startOfDay(date)) / DAY);
+
+    if (diffDays === 0) {
+        return 'Сегодня';
+    }
+
+    if (diffDays === 1) {
+        return 'Вчера';
+    }
+
+    return date.toLocaleDateString('ru-RU', {
+        day: 'numeric',
+        month: 'long',
+        ...(date.getFullYear() !== now.getFullYear() ? { year: 'numeric' } : {}),
+    });
+};
+
+export const formatFullDate = (iso?: string): string => {
+    if (!iso) {
+        return '';
+    }
+
+    const date = new Date(iso);
+    if (Number.isNaN(date.getTime())) {
+        return '';
+    }
+
+    return new Intl.DateTimeFormat('ru-RU', {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+    }).format(date);
+};

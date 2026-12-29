@@ -102,6 +102,7 @@ const PostDetailPage = () => {
                         post={post}
                         currentUserId={userId}
                         showParentLink
+                        variant="article"
                         onChange={setPost}
                         onDeleted={handleDeleted}
                     />
@@ -120,6 +121,7 @@ const PostDetailPage = () => {
                         loadedOnce={replies.loadedOnce}
                         currentUserId={userId}
                         mode="button"
+                        threaded
                         emptyTitle="Комментариев пока нет"
                         emptyText="Станьте первым, кто ответит."
                         onLoadMore={replies.loadMore}

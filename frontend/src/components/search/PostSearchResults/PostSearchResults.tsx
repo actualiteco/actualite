@@ -5,6 +5,7 @@ import type { PostsPage } from '@models/api.types';
 interface PostSearchResultsProps {
     fetchPage: (page: number, pageSize: number) => Promise<PostsPage>;
     currentUserId: string | null;
+    highlight?: string;
     emptyTitle: string;
     emptyText?: string;
 }
@@ -12,6 +13,7 @@ interface PostSearchResultsProps {
 const PostSearchResults = ({
     fetchPage,
     currentUserId,
+    highlight,
     emptyTitle,
     emptyText,
 }: PostSearchResultsProps) => {
@@ -29,6 +31,7 @@ const PostSearchResults = ({
             emptyText={emptyText}
             compactEmpty
             showParentLink
+            highlight={highlight}
             onLoadMore={feed.loadMore}
             onPostChange={feed.update}
             onPostDeleted={feed.remove}

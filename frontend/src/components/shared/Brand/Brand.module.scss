@@ -1,0 +1,56 @@
+.brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--text-primary);
+    line-height: 1;
+    text-decoration: none;
+}
+
+.seal {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    background: var(--text-primary);
+    color: var(--bg-primary);
+    font-family: var(--font-serif);
+    font-size: 17px;
+    line-height: 1;
+}
+
+.word {
+    font-family: var(--font-serif);
+    font-size: 20px;
+    letter-spacing: -0.02em;
+}
+
+.lg {
+    gap: 12px;
+
+    .seal {
+        width: 32px;
+        height: 32px;
+        font-size: 23px;
+    }
+
+    .word {
+        font-size: 28px;
+    }
+}
+
+.sm {
+    gap: 8px;
+
+    .seal {
+        width: 20px;
+        height: 20px;
+        font-size: 14px;
+    }
+
+    .word {
+        font-size: 16px;
+    }
+}

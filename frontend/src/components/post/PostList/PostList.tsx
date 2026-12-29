@@ -19,6 +19,8 @@ interface PostListProps {
     emptyAction?: ReactNode;
     compactEmpty?: boolean;
     showParentLink?: boolean;
+    threaded?: boolean;
+    highlight?: string;
     onLoadMore: () => void;
     onPostChange: (post: Post) => void;
     onPostDeleted: (postId: string) => void;
@@ -76,6 +78,8 @@ const PostList: FC<PostListProps> = ({
     emptyAction,
     compactEmpty = false,
     showParentLink = false,
+    threaded = false,
+    highlight,
     onLoadMore,
     onPostChange,
     onPostDeleted,
@@ -83,18 +87,22 @@ const PostList: FC<PostListProps> = ({
     const isEmpty = loadedOnce && posts.length === 0;
     const isInitialLoading = isLoading && !loadedOnce && posts.length === 0;
 
+    const cards = posts.map((post) => (
+        <PostCard
+            key={post.id}
+            post={post}
+            currentUserId={currentUserId}
+            showParentLink={showParentLink}
+            highlight={highlight}
+            hideBottomBorder={threaded}
+            onChange={onPostChange}
+            onDeleted={onPostDeleted}
+        />
+    ));
+
     return (
         <div>
-            {posts.map((post) => (
-                <PostCard
-                    key={post.id}
-                    post={post}
-                    currentUserId={currentUserId}
-                    showParentLink={showParentLink}
-                    onChange={onPostChange}
-                    onDeleted={onPostDeleted}
-                />
-            ))}
+            {threaded ? <div className={styles.threadedList}>{cards}</div> : cards}
 
             {isInitialLoading && <PostListSkeleton />}
 

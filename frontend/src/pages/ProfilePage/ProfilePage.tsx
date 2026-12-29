@@ -5,10 +5,10 @@ import { toast } from 'react-toastify';
 import AppLayout from '@components/layout/AppLayout/AppLayout';
 import PostList from '@components/post/PostList/PostList';
 import Button from '@components/shared/Button/Button';
-import ProfileEditModal from '@components/profile/EditProfileModal/EditProfileModal';
 import FollowListModal, {
     type FollowListKind,
 } from '@components/profile/FollowListModal/FollowListModal';
+import ProfileEditor from '@components/profile/ProfileEditor/ProfileEditor';
 import ProfileError from '@components/profile/ProfileError/ProfileError';
 import ProfileHeader from '@components/profile/ProfileHeader/ProfileHeader';
 import ProfileSkeleton from '@components/profile/ProfileSkeleton/ProfileSkeleton';
@@ -17,8 +17,8 @@ import { usePaginatedPosts } from '@hooks/usePaginatedPosts';
 import { useDocumentTitle } from '@hooks/useDocumentTitle';
 import { PostService } from '@services/PostService';
 import { ProfileService } from '@services/ProfileService';
-import { RoutePath } from '@router/paths';
 
+import { RoutePath } from '@router/paths';
 import { useAuthStore } from '@stores/useAuthStore';
 import { useProfileStore } from '@stores/useProfileStore';
 
@@ -30,6 +30,7 @@ const ProfilePage = () => {
 
     const userId = useAuthStore((state) => state.userId);
     const email = useAuthStore((state) => state.email);
+    const logout = useAuthStore((state) => state.logout);
 
     const profile = useProfileStore((state) => state.profile);
     const status = useProfileStore((state) => state.status);
@@ -57,6 +58,10 @@ const ProfilePage = () => {
             reset();
         };
     }, [id, isOwn, reloadKey, fetchProfile, reset]);
+
+    useEffect(() => {
+        setIsEditing(false);
+    }, [id, isOwn]);
 
     const profileId = profile?.id || undefined;
 
@@ -97,8 +102,16 @@ const ProfilePage = () => {
         setReloadKey((key) => key + 1);
     };
 
+    const handleLogout = () => {
+        logout();
+        toast.info('Вы вышли из аккаунта');
+    };
+
     return (
-        <AppLayout title="Профиль" showBack={Boolean(id) && !isOwn}>
+        <AppLayout
+            title="Профиль"
+            showBack={Boolean(id) && !isOwn}
+        >
             {(status === 'idle' || status === 'loading') && (
                 <ProfileSkeleton />
             )}
@@ -112,16 +125,26 @@ const ProfilePage = () => {
 
             {status === 'success' && profile && (
                 <>
-                    <ProfileHeader
-                        profile={profile}
-                        isOwn={isOwn}
-                        email={email}
-                        isFollowBusy={isFollowPending}
-                        onEdit={() => setIsEditing(true)}
-                        onToggleFollow={handleToggleFollow}
-                        onShowFollowers={() => setFollowList('followers')}
-                        onShowFollowing={() => setFollowList('following')}
-                    />
+                    {isOwn && isEditing ? (
+                        <ProfileEditor
+                            profile={profile}
+                            email={email}
+                            onCancel={() => setIsEditing(false)}
+                            onSaved={() => setIsEditing(false)}
+                        />
+                    ) : (
+                        <ProfileHeader
+                            profile={profile}
+                            isOwn={isOwn}
+                            email={email}
+                            isFollowBusy={isFollowPending}
+                            onEdit={() => setIsEditing(true)}
+                            onToggleFollow={handleToggleFollow}
+                            onShowFollowers={() => setFollowList('followers')}
+                            onShowFollowing={() => setFollowList('following')}
+                            onLogout={isOwn ? handleLogout : undefined}
+                        />
+                    )}
 
                     <PostList
                         posts={posts.posts}
@@ -154,15 +177,6 @@ const ProfilePage = () => {
                             onFollowChanged={() => {
                                 followChangedRef.current = true;
                             }}
-                        />
-                    )}
-
-                    {isOwn && (
-                        <ProfileEditModal
-                            open={isEditing}
-                            profile={profile}
-                            onClose={() => setIsEditing(false)}
-                            onSaved={() => setIsEditing(false)}
                         />
                     )}
                 </>

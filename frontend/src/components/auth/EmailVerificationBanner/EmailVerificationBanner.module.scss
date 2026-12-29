@@ -37,3 +37,21 @@
         align-self: flex-start;
     }
 }
+
+.shortText {
+    display: none;
+}
+
+@media (max-width: 720px) {
+    .longText {
+        display: none;
+    }
+
+    .shortText {
+        display: inline;
+    }
+
+    .banner {
+        padding: 8px 10px;
+    }
+}

@@ -5,6 +5,7 @@ import { useUnreadNotifications } from '@hooks/useUnreadNotifications';
 import { useAuthStore } from '@stores/useAuthStore';
 import EmailVerificationBanner from '@components/auth/EmailVerificationBanner/EmailVerificationBanner';
 import { useNotificationStore } from '@stores/useNotificationStore';
+import Brand from '@components/shared/Brand/Brand';
 import Icon from '@components/shared/Icon/Icon';
 import ThemeToggle from '@components/shared/ThemeToggle/ThemeToggle';
 import { RoutePath } from '@router/paths';
@@ -34,6 +35,39 @@ const AppLayout: FC<AppLayoutProps> = ({ title, showBack = false, children }) =>
         }
     }, [userId, loadProfile]);
 
+    useEffect(() => {
+        document.documentElement.setAttribute('data-surface', 'app');
+
+        return () => {
+            document.documentElement.removeAttribute('data-surface');
+        };
+    }, []);
+
+    useEffect(() => {
+        const onKeyDown = (event: KeyboardEvent) => {
+            if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) {
+                return;
+            }
+
+            const target = event.target;
+            if (
+                target instanceof HTMLElement &&
+                target.closest('input, textarea, select, [contenteditable="true"]')
+            ) {
+                return;
+            }
+
+            if (event.code === 'Slash') {
+                event.preventDefault();
+                navigate(RoutePath.search);
+            }
+        };
+
+        window.addEventListener('keydown', onKeyDown);
+
+        return () => window.removeEventListener('keydown', onKeyDown);
+    }, [navigate]);
+
     const handleLogout = () => {
         logout();
         toast.info('Вы вышли из аккаунта');
@@ -41,17 +75,43 @@ const AppLayout: FC<AppLayoutProps> = ({ title, showBack = false, children }) =>
 
     return (
         <div className={styles.layout}>
-            <aside className={styles.sidebar}>
-                <Link to={RoutePath.feed} className={styles.brand}>
-                    actualite
+            <header className={styles.mobileBar}>
+                {showBack && (
+                    <button
+                        type="button"
+                        className={styles.barBack}
+                        onClick={() => navigate(-1)}
+                        aria-label="Назад"
+                    >
+                        <Icon name="arrowLeft" size={18} />
+                    </button>
+                )}
+                <Link
+                    to={RoutePath.feed}
+                    className={styles.barBrand}
+                    aria-label="actualite — на главную"
+                >
+                    <Brand size="sm" />
                 </Link>
+                <ThemeToggle variant="icon" />
+            </header>
+
+            <aside className={styles.sidebar}>
+                <Link to={RoutePath.feed} className={styles.brandLink} aria-label="actualite — на главную">
+                    <Brand size="md" />
+                </Link>
+
                 <nav className={styles.nav}>
                     <NavLink to={RoutePath.feed} end className={navClass}>
-                        <span className={styles.navIcon}><Icon name="home" size={16} /></span>
+                        <span className={styles.navIcon}>
+                            <Icon name="home" size={16} />
+                        </span>
                         <span className={styles.navLabel}>Главная</span>
                     </NavLink>
                     <NavLink to={RoutePath.search} end className={navClass}>
-                        <span className={styles.navIcon}><Icon name="search" size={16} /></span>
+                        <span className={styles.navIcon}>
+                            <Icon name="search" size={16} />
+                        </span>
                         <span className={styles.navLabel}>Поиск</span>
                     </NavLink>
                     <NavLink to={RoutePath.notifications} end className={navClass}>
@@ -66,22 +126,28 @@ const AppLayout: FC<AppLayoutProps> = ({ title, showBack = false, children }) =>
                         <span className={styles.navLabel}>Уведомления</span>
                     </NavLink>
                     <NavLink to={RoutePath.profile} end className={navClass}>
-                        <span className={styles.navIcon}><Icon name="user" size={16} /></span>
+                        <span className={styles.navIcon}>
+                            <Icon name="user" size={16} />
+                        </span>
                         <span className={styles.navLabel}>Мой профиль</span>
                     </NavLink>
                 </nav>
+
                 <div className={styles.sidebarBottom}>
                     <ThemeToggle variant="inline" />
                     <button type="button" className={styles.navItem} onClick={handleLogout}>
-                        <span className={styles.navIcon}><Icon name="logout" size={16} /></span>
+                        <span className={styles.navIcon}>
+                            <Icon name="logout" size={16} />
+                        </span>
                         <span className={styles.navLabel}>Выйти</span>
                     </button>
                 </div>
             </aside>
 
             <main className={styles.main}>
-                <div className={styles.header}>
-                    {showBack && (
+                <h1 className={styles.srOnly}>{title}</h1>
+                {showBack && (
+                    <div className={styles.backRow}>
                         <button
                             type="button"
                             className={styles.back}
@@ -90,9 +156,8 @@ const AppLayout: FC<AppLayoutProps> = ({ title, showBack = false, children }) =>
                         >
                             <Icon name="arrowLeft" size={18} />
                         </button>
-                    )}
-                    <h1 className={styles.title}>{title}</h1>
-                </div>
+                    </div>
+                )}
                 <EmailVerificationBanner />
                 {children}
             </main>

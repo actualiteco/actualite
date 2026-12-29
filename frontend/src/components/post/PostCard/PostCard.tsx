@@ -1,15 +1,18 @@
-import React, { FC, useState } from 'react';
+import React, { FC, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import PostActionsMenu from '@components/post/PostActionsMenu/PostActionsMenu';
+import PostContent from '@components/post/PostContent/PostContent';
 import Avatar from '@components/shared/Avatar/Avatar';
 import Icon from '@components/shared/Icon/Icon';
+import Lightbox from '@components/shared/Lightbox/Lightbox';
+import Tooltip from '@components/shared/Tooltip/Tooltip';
 import { PostService } from '@services/PostService';
 import { useAuthStore } from '@stores/useAuthStore';
-import { getHashtagSearchPath, getPostPath, getProfilePath } from '@router/paths';
+import { getPostPath, getProfilePath } from '@router/paths';
 import type { Post } from '@models/api.types';
 import { getApiErrorMessage } from '@utils/error.utils';
-import { formatRelativeTime } from '@utils/time.utils';
+import { formatFullDate, formatRelativeTime } from '@utils/time.utils';
 import styles from './PostCard.module.scss';
 import { truncate } from '@utils/string.utils';
 
@@ -17,14 +20,51 @@ interface PostCardProps {
     post: Post;
     currentUserId: string | null;
     showParentLink?: boolean;
+    highlight?: string;
+    variant?: 'feed' | 'article';
+    hideBottomBorder?: boolean;
     onChange: (post: Post) => void;
     onDeleted: (postId: string) => void;
 }
+
+const parentUsernameCache = new Map<string, string | null>();
+const parentUsernameRequests = new Map<string, Promise<string | null>>();
+
+const fetchParentUsername = (parentId: string): Promise<string | null> => {
+    if (parentUsernameCache.has(parentId)) {
+        return Promise.resolve(parentUsernameCache.get(parentId) ?? null);
+    }
+
+    const pending = parentUsernameRequests.get(parentId);
+    if (pending) {
+        return pending;
+    }
+
+    const request = PostService.getById(parentId)
+        .then((parent) => {
+            const username = parent.username || null;
+            parentUsernameCache.set(parentId, username);
+            return username;
+        })
+        .catch(() => {
+            parentUsernameCache.set(parentId, null);
+            return null;
+        })
+        .finally(() => {
+            parentUsernameRequests.delete(parentId);
+        });
+
+    parentUsernameRequests.set(parentId, request);
+    return request;
+};
 
 const PostCard: FC<PostCardProps> = ({
     post,
     currentUserId,
     showParentLink = false,
+    highlight,
+    variant = 'feed',
+    hideBottomBorder = false,
     onChange,
     onDeleted,
 }) => {
@@ -32,22 +72,55 @@ const PostCard: FC<PostCardProps> = ({
     const [isDeleting, setIsDeleting] = useState(false);
     const [isImageLoaded, setIsImageLoaded] = useState(false);
     const [isImageFailed, setIsImageFailed] = useState(false);
-    // Pop-анимация только по действию пользователя, не при монтировании
+    const [isLightboxOpen, setIsLightboxOpen] = useState(false);
     const [isLikePopping, setIsLikePopping] = useState(false);
+    const [parentUsername, setParentUsername] = useState<string | null>(() =>
+        post.parent_id ? parentUsernameCache.get(post.parent_id) ?? null : null,
+    );
+
+    useEffect(() => {
+        const parentId = post.parent_id;
+
+        if (!showParentLink || !parentId) {
+            setParentUsername(null);
+            return undefined;
+        }
+
+        if (parentUsernameCache.has(parentId)) {
+            setParentUsername(parentUsernameCache.get(parentId) ?? null);
+            return undefined;
+        }
+
+        let cancelled = false;
+
+        fetchParentUsername(parentId).then((username) => {
+            if (!cancelled) {
+                setParentUsername(username);
+            }
+        });
+
+        return () => {
+            cancelled = true;
+        };
+    }, [showParentLink, post.parent_id]);
 
     const authUserId = useAuthStore((state) => state.userId);
     const authAvatarUrl = useAuthStore((state) => state.avatarUrl);
+    const authUsername = useAuthStore((state) => state.username);
+    const authDisplayName = useAuthStore((state) => state.displayName);
 
     if (!post.id) {
         return null;
     }
     const postId = post.id;
     const isOwn = Boolean(currentUserId) && post.user_id === currentUserId;
-    const authorName = post.display_name || post.username || '';
-    const avatarUrl =
-        authUserId && post.user_id === authUserId
-            ? authAvatarUrl || post.avatar_url
-            : post.avatar_url;
+    const isOwnAuthor = Boolean(authUserId) && post.user_id === authUserId;
+    const postAuthorName = post.display_name || post.username || '';
+    const authorName = isOwnAuthor
+        ? authDisplayName?.trim() || authUsername || postAuthorName
+        : postAuthorName;
+    const authorUsername = isOwnAuthor ? authUsername || post.username : post.username;
+    const avatarUrl = isOwnAuthor ? authAvatarUrl || post.avatar_url : post.avatar_url;
 
     const handleLike = async () => {
         if (isLikeBusy) {
@@ -77,6 +150,17 @@ const PostCard: FC<PostCardProps> = ({
         }
     };
 
+    const handleCopyLink = async () => {
+        const url = `${window.location.origin}${getPostPath(postId)}`;
+
+        try {
+            await navigator.clipboard.writeText(url);
+            toast.success('Ссылка скопирована');
+        } catch {
+            toast.error('Не удалось скопировать ссылку');
+        }
+    };
+
     const handleDelete = async () => {
         setIsDeleting(true);
         try {
@@ -97,112 +181,160 @@ const PostCard: FC<PostCardProps> = ({
           : '';
 
     return (
-        <article className={styles.card}>
-            {post.user_id ? (
-                <Link to={getProfilePath(post.user_id)} aria-label={`Профиль ${authorName}`}>
-                    <Avatar url={avatarUrl} name={authorName} />
-                </Link>
-            ) : (
-                <Avatar url={avatarUrl} name={authorName} />
-            )}
-
-            <div className={styles.body}>
-                <div className={styles.top}>
-                    <div className={styles.head}>
-                        {post.user_id ? (
-                            <Link to={getProfilePath(post.user_id)} className={styles.author}>
-                                {authorName}
-                            </Link>
-                        ) : (
-                            <span className={styles.author}>{authorName}</span>
-                        )}
-                        {post.username && <span className={styles.meta}>@{post.username}</span>}
-                        <span className={styles.meta}>{formatRelativeTime(post.created_at ?? '')}</span>
-                    </div>
-                    {isOwn && <PostActionsMenu isDeleting={isDeleting} onDelete={handleDelete} />}
-                </div>
-
-                {shouldShowParentLink && parentPreview && (
-                    <Link to={getPostPath(post.parent_id!)} className={styles.replyTo}>
-                        <Icon name="reply" size={12} />
-                        В ответ на пост: "{parentPreview}"
-                    </Link>
-                )}
-
-                <Link to={getPostPath(postId)} className={styles.content}>
-                    {post.content}
-                </Link>
-
-                {post.image_url && !isImageFailed && (
-                    <img
-                        className={`${styles.image} ${isImageLoaded ? styles.imageLoaded : ''}`}
-                        src={post.image_url}
-                        alt="Изображение к посту"
-                        loading="lazy"
-                        onLoad={() => setIsImageLoaded(true)}
-                        onError={() => setIsImageFailed(true)}
-                        ref={(element) => {
-                            // Кэшированные картинки могут не дать событие load
-                            if (element?.complete && element.naturalWidth > 0) {
-                                setIsImageLoaded(true);
-                            }
-                        }}
-                    />
-                )}
-
-                {post.image_url && isImageFailed && (
-                    <div className={styles.imageError} role="img" aria-label="Изображение недоступно">
-                        <Icon name="image" size={16} />
-                        <span>Изображение недоступно</span>
-                    </div>
-                )}
-
-                {post.tags && post.tags.length > 0 && (
-                    <div className={styles.tags}>
-                        {post.tags.map((tag) => (
-                            <Link
-                                key={tag}
-                                to={getHashtagSearchPath(tag)}
-                                className={styles.tag}
-                            >
-                                #{tag}
-                            </Link>
-                        ))}
-                    </div>
-                )}
-
-                <div className={styles.actions}>
-                    <button
-                        type="button"
-                        className={`${styles.action} ${post.is_liked ? styles.liked : ''} ${
-                            isLikePopping ? styles.pop : ''
-                        }`}
-                        onClick={handleLike}
-                        disabled={isLikeBusy}
-                        aria-pressed={Boolean(post.is_liked)}
-                        aria-label={post.is_liked ? 'Убрать лайк' : 'Поставить лайк'}
-                        onAnimationEnd={(event) => {
-                            if (event.animationName.includes('heartPop')) {
-                                setIsLikePopping(false);
-                            }
-                        }}
-                    >
-                        <Icon name="heart" size={16} filled={Boolean(post.is_liked)} />
-                        {(post.likes_count ?? 0) > 0 && <span>{post.likes_count}</span>}
-                    </button>
-
+        <>
+            <article
+                className={`${styles.card} ${
+                    variant === 'article' ? styles.cardArticle : ''
+                } ${hideBottomBorder ? styles.cardNoBorder : ''}`}
+            >
+                {post.user_id ? (
                     <Link
-                        to={getPostPath(postId)}
-                        className={styles.action}
-                        aria-label="Комментарии"
+                        to={getProfilePath(post.user_id)}
+                        aria-label={`Профиль ${authorName}`}
+                        viewTransition
                     >
-                        <Icon name="comment" size={16} />
-                        <span>Комментарии</span>
+                        <Avatar url={avatarUrl} name={authorName} />
                     </Link>
+                ) : (
+                    <Avatar url={avatarUrl} name={authorName} />
+                )}
 
+                <div className={styles.body}>
+                    <div className={styles.top}>
+                        <div className={styles.head}>
+                            {post.user_id ? (
+                                <Link
+                                    to={getProfilePath(post.user_id)}
+                                    className={styles.author}
+                                    viewTransition
+                                >
+                                    {authorName}
+                                </Link>
+                            ) : (
+                                <span className={styles.author}>{authorName}</span>
+                            )}
+                            {authorUsername && (
+                                <span className={styles.meta}>@{authorUsername}</span>
+                            )}
+                            <Tooltip content={formatFullDate(post.created_at)}>
+                                <Link
+                                    to={getPostPath(postId)}
+                                    className={`${styles.meta} ${styles.timeLink}`}
+                                    aria-label="Открыть пост"
+                                    viewTransition
+                                >
+                                    <time dateTime={post.created_at}>
+                                        {formatRelativeTime(post.created_at ?? '')}
+                                    </time>
+                                </Link>
+                            </Tooltip>
+                        </div>
+                        <PostActionsMenu
+                            canDelete={isOwn}
+                            isDeleting={isDeleting}
+                            onDelete={handleDelete}
+                            onCopyLink={handleCopyLink}
+                        />
+                    </div>
+
+                    {shouldShowParentLink && parentPreview && (
+                        <Link
+                            to={getPostPath(post.parent_id!)}
+                            className={styles.replyTo}
+                            viewTransition
+                        >
+                            <Icon name="reply" size={12} />
+                            <span>
+                                {parentUsername
+                                    ? `В ответ @${parentUsername}: "${parentPreview}"`
+                                    : `В ответ на пост: "${parentPreview}"`}
+                            </span>
+                        </Link>
+                    )}
+
+                    <PostContent
+                        content={post.content ?? ''}
+                        postPath={getPostPath(postId)}
+                        variant={variant}
+                        highlight={highlight}
+                    />
+
+                    {post.image_url && !isImageFailed && (
+                        <button
+                            type="button"
+                            className={styles.imageButton}
+                            onClick={() => setIsLightboxOpen(true)}
+                            aria-label="Открыть изображение"
+                        >
+                            <img
+                                className={`${styles.image} ${
+                                    isImageLoaded ? styles.imageLoaded : ''
+                                }`}
+                                src={post.image_url}
+                                alt="Изображение к посту"
+                                loading="lazy"
+                                onLoad={() => setIsImageLoaded(true)}
+                                onError={() => setIsImageFailed(true)}
+                                ref={(element) => {
+                                    if (element?.complete && element.naturalWidth > 0) {
+                                        setIsImageLoaded(true);
+                                    }
+                                }}
+                                style={
+                                    { viewTransitionName: `post-image-${postId}` } as React.CSSProperties
+                                }
+                            />
+                        </button>
+                    )}
+
+                    {post.image_url && isImageFailed && (
+                        <div className={styles.imageError} role="img" aria-label="Изображение недоступно">
+                            <Icon name="image" size={16} />
+                            <span>Изображение недоступно</span>
+                        </div>
+                    )}
+
+                    <div className={styles.actions}>
+                        <button
+                            type="button"
+                            className={`${styles.action} ${post.is_liked ? styles.liked : ''} ${
+                                isLikePopping ? styles.pop : ''
+                            }`}
+                            onClick={handleLike}
+                            disabled={isLikeBusy}
+                            aria-pressed={Boolean(post.is_liked)}
+                            aria-label={post.is_liked ? 'Убрать лайк' : 'Поставить лайк'}
+                            onAnimationEnd={(event) => {
+                                if (event.animationName.includes('heartPop')) {
+                                    setIsLikePopping(false);
+                                }
+                            }}
+                        >
+                            <Icon name="heart" size={16} filled={Boolean(post.is_liked)} />
+                            {(post.likes_count ?? 0) > 0 && <span>{post.likes_count}</span>}
+                        </button>
+
+                        <Link
+                            to={getPostPath(postId)}
+                            className={styles.action}
+                            aria-label="Комментарии"
+                            viewTransition
+                        >
+                            <Icon name="comment" size={16} />
+                            <span>Комментарии</span>
+                        </Link>
+                    </div>
                 </div>
-            </div>
-        </article>
+            </article>
+
+            {isLightboxOpen && post.image_url && (
+                <Lightbox
+                    src={post.image_url}
+                    alt="Изображение к посту"
+                    onClose={() => setIsLightboxOpen(false)}
+                />
+            )}
+        </>
     );
 };
 

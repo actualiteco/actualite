@@ -51,7 +51,6 @@
         color: var(--text-primary);
     }
 
-    // В нижней панели — такой же иконочный пункт, как навигация
     @media (max-width: 720px) {
         width: auto;
         flex: 1;
@@ -82,7 +81,6 @@
 
 .inlineLabel {
     @media (max-width: 720px) {
-        // Текст скрыт визуально, но доступен скринридерам
         position: absolute;
         width: 1px;
         height: 1px;
@@ -95,8 +93,31 @@
     }
 }
 
+.iconButton {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 0;
+    background: transparent;
+    color: var(--text-primary);
+    cursor: pointer;
+    transition:
+        background-color var(--dur-fast) ease,
+        border-color var(--dur-fast) ease;
+
+    &:hover {
+        background: var(--bg-hover);
+        border-color: var(--border-color);
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .toggle,
+    .iconButton,
     .inlineItem {
         transition: none;
     }

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import Button from '@components/shared/Button/Button';
+import Brand from '@components/shared/Brand/Brand';
 import AuthModal from '@components/auth/AuthModal';
 import ThemeToggle from '@components/shared/ThemeToggle/ThemeToggle';
 import styles from './AuthenticationPage.module.scss';
@@ -18,7 +19,9 @@ const AuthenticationPage = () => {
     return (
         <div className={styles.container}>
             <section className={styles.copy}>
-                <div className={styles.brand}>actualite</div>
+                <div className={styles.masthead}>
+                    <Brand size="md" />
+                </div>
                 <h1 className={styles.title}>
                     Мысли
                     <br />

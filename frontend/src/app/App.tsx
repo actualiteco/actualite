@@ -1,9 +1,15 @@
 import React from 'react';
-import { ToastContainer } from 'react-toastify';
+import { ToastContainer, cssTransition } from 'react-toastify';
 import AppRouter from '@router/AppRouter';
 import { useThemeStore } from '@stores/useThemeStore';
 import './styles/fonts';
 import './styles/global.scss';
+
+const toastTransition = cssTransition({
+    enter: 'actualite-toast-enter',
+    exit: 'actualite-toast-exit',
+    collapseDuration: 220,
+});
 
 const App = () => {
     const theme = useThemeStore((state) => state.theme);
@@ -18,6 +24,7 @@ const App = () => {
                 closeOnClick
                 pauseOnHover
                 draggable={false}
+                transition={toastTransition}
                 toastClassName="actualite-toast"
             />
             <AppRouter />

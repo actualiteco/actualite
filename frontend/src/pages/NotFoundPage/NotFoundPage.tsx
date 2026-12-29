@@ -1,4 +1,5 @@
 import React from 'react';
+import Brand from '@components/shared/Brand/Brand';
 import { useNavigate } from 'react-router-dom';
 import Button from '@components/shared/Button/Button';
 import ThemeToggle from '@components/shared/ThemeToggle/ThemeToggle';
@@ -13,7 +14,9 @@ const NotFoundPage = () => {
 
     return (
         <div className={styles.container}>
-            <div className={styles.brand}>actualite</div>
+            <div className={styles.brand}>
+                <Brand size="md" />
+            </div>
             <div className={styles.code}>404</div>
             <h1 className={styles.title}>Страница не найдена</h1>
             <p className={styles.text}>Возможно, она была удалена или никогда не существовала.</p>

@@ -107,8 +107,8 @@ const FollowListModal = ({
     const showEmpty = list.loadedOnce && !list.isLoading && list.users.length === 0;
 
     return (
-        <Modal open={open} onClose={onClose}>
-            <h1 className={styles.title}>{title}</h1>
+        <Modal open={open} onClose={onClose} labelledBy="follow-list-title">
+            <h1 id="follow-list-title" className={styles.title}>{title}</h1>
 
             {showSkeleton && (
                 <div className={styles.skeletonList} role="status" aria-label="Загрузка списка">

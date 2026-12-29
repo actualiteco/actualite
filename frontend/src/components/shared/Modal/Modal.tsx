@@ -5,6 +5,7 @@ import styles from './Modal.module.scss';
 interface ModalProps {
     open: boolean;
     onClose: () => void;
+    labelledBy?: string;
     children: ReactNode;
 }
 
@@ -17,7 +18,7 @@ const FOCUSABLE_SELECTOR = [
     '[tabindex]:not([tabindex="-1"])',
 ].join(', ');
 
-const Modal: FC<ModalProps> = ({ open, onClose, children }) => {
+const Modal: FC<ModalProps> = ({ open, onClose, labelledBy, children }) => {
     const modalRef = useRef<HTMLDivElement>(null);
     const onCloseRef = useRef(onClose);
 
@@ -32,8 +33,6 @@ const Modal: FC<ModalProps> = ({ open, onClose, children }) => {
         const previouslyFocused = document.activeElement as HTMLElement | null;
         const { overflow, paddingRight } = document.body.style;
 
-        // Фон под модалкой не скроллится; ширина скроллбара компенсируется,
-        // чтобы контент не прыгал при открытии
         const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
         document.body.style.overflow = 'hidden';
         if (scrollbarWidth > 0) {
@@ -45,8 +44,6 @@ const Modal: FC<ModalProps> = ({ open, onClose, children }) => {
                 (element) => element.offsetParent !== null,
             );
 
-        // Фокус — в первое видимое поле формы. Первый input в DOM может быть
-        // скрытым (например, file input в EditProfileModal) — берём из отфильтрованного списка
         const focusable = getFocusable();
         const firstField = focusable.find((element) =>
             element.matches('input, textarea, select'),
@@ -102,6 +99,7 @@ const Modal: FC<ModalProps> = ({ open, onClose, children }) => {
                 className={styles.modal}
                 role="dialog"
                 aria-modal="true"
+                aria-labelledby={labelledBy}
                 tabIndex={-1}
                 onClick={(e) => e.stopPropagation()}
             >

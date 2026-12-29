@@ -24,6 +24,11 @@
   margin-top: 16px;
 }
 
+.threadedList {
+  display: flex;
+  flex-direction: column;
+}
+
 .more {
   display: flex;
   justify-content: center;
